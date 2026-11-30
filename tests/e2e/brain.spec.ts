@@ -1,0 +1,120 @@
+import { expect, test } from '@playwright/test';
+
+test('a child can finish a lesson, earn stars and keep progress after reload', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(String(error)));
+  await page.goto('/');
+  await page.getByRole('button', { name: '智力挑战', exact: true }).click();
+  await page.getByRole('button', { name: '进入智力挑战' }).click();
+  await expect(page).toHaveURL(/\?brain=1/);
+  await expect(page.getByRole('heading', { name: /把数学/ })).toBeVisible();
+  await expect(page.locator('.brain-lesson-card')).toHaveCount(10);
+  await expect(page.locator('.brain-hero-art img')).toHaveJSProperty('complete', true);
+  expect(await page.locator('.brain-hero-art img').evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+
+  await page.locator('.brain-lesson-card').first().click();
+  await expect(page.getByRole('heading', { name: '间隔问题', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '先数点，再数段' })).toBeVisible();
+  await page.getByRole('button', { name: '开始挑战' }).click();
+  await expect(page.locator('.brain-practice-heading h1')).toBeFocused();
+
+  await page.getByRole('button', { name: /5 个/ }).click();
+  await page.getByRole('button', { name: '检查答案' }).click();
+  await expect(page.locator('.brain-feedback')).toContainText('想对了');
+  await page.getByRole('button', { name: '下一题' }).click();
+
+  await page.getByRole('spinbutton', { name: '答案' }).fill('6');
+  await page.getByRole('button', { name: '检查答案' }).click();
+  await page.getByRole('button', { name: '完成本课' }).click();
+  await expect(page.getByRole('heading', { name: /挑战成功/ })).toBeVisible();
+  await expect(page.locator('.brain-stars.large .earned')).toHaveCount(3);
+  await page.getByRole('button', { name: '学习下一课' }).click();
+  await expect(page.getByRole('heading', { name: '排队与重叠', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '先找“被数了两次”的人' })).toBeVisible();
+
+  await page.reload();
+  await expect(page.locator('.brain-map-heading')).toContainText('已完成 1 / 10 课');
+  await expect(page.locator('.brain-lesson-card').first().locator('.brain-stars .earned')).toHaveCount(3);
+  expect(errors).toEqual([]);
+});
+
+test('hints, wrong-answer explanations and ordered steps work together', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(String(error)));
+  await page.goto('/?brain=1');
+  await page.locator('.brain-lesson-card').nth(6).click();
+  await page.getByRole('button', { name: '开始挑战' }).click();
+
+  await page.getByRole('button', { name: '给我一点提示' }).click();
+  await expect(page.locator('.brain-hint')).toContainText('乙已经确定拿香蕉');
+  await page.getByRole('button', { name: '再给一点提示' }).click();
+  await expect(page.locator('.brain-hint')).toContainText('甲不拿苹果');
+  await page.getByRole('button', { name: /香蕉/ }).click();
+  await page.getByRole('button', { name: '检查答案' }).click();
+  await expect(page.locator('.brain-feedback')).toContainText('一起把这一步想明白');
+  await page.getByRole('button', { name: '下一题' }).click();
+
+  for (const step of ['列出所有可能', '根据线索划掉不可能', '检查是否每个人都符合']) {
+    await page.locator('.brain-order-source').getByRole('button', { name: step, exact: true }).click();
+  }
+  await page.getByRole('button', { name: '检查答案' }).click();
+  await expect(page.locator('.brain-feedback')).toContainText('想对了');
+  await page.getByRole('button', { name: '完成本课' }).click();
+  await expect(page.locator('.brain-stars.large .earned')).toHaveCount(2);
+  expect(errors).toEqual([]);
+});
+
+test('disabled localStorage does not prevent the tutorial from opening', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(String(error)));
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      get() { throw new DOMException('Storage disabled', 'SecurityError'); },
+    });
+  });
+  await page.goto('/?brain=1');
+  await expect(page.getByRole('heading', { name: /把数学/ })).toBeVisible();
+  await page.locator('.brain-lesson-card').first().click();
+  await expect(page.getByRole('heading', { name: '间隔问题', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '开始挑战' }).click();
+  await page.getByRole('button', { name: /5 个/ }).click();
+  await page.getByRole('button', { name: '检查答案' }).click();
+  await page.getByRole('button', { name: '下一题' }).click();
+  await page.getByRole('spinbutton', { name: '答案' }).fill('6');
+  await page.getByRole('button', { name: '检查答案' }).click();
+  await page.getByRole('button', { name: '完成本课' }).click();
+  await expect(page.locator('.brain-storage-warning')).toContainText('进度未能保存');
+  expect(errors).toEqual([]);
+});
+
+test('browser back returns from the tutorial to the game catalog', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: '智力挑战', exact: true }).click();
+  await page.getByRole('button', { name: '进入智力挑战' }).click();
+  await expect(page).toHaveURL(/\?brain=1/);
+  await page.goBack();
+  await expect(page.getByRole('button', { name: '智力挑战', exact: true })).toBeVisible();
+  await expect(page.locator('.brain-app')).toHaveCount(0);
+});
+
+test('the tutorial stays readable on a phone without horizontal overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?brain=1');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await page.locator('.brain-lesson-card').nth(9).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await page.getByRole('button', { name: '开始挑战' }).click();
+  await expect(page.getByRole('button', { name: '检查答案' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await page.setViewportSize({ width: 320, height: 740 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.getByRole('button', { name: /4 份/ }).click();
+  await page.getByRole('button', { name: '检查答案' }).click();
+  await page.getByRole('button', { name: '下一题' }).click();
+  await page.getByRole('button', { name: /5 个/ }).click();
+  await page.getByRole('button', { name: '检查答案' }).click();
+  await page.getByRole('button', { name: '完成本课' }).click();
+  await expect(page.getByRole('heading', { name: /挑战成功/ })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});

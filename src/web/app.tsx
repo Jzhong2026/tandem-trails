@@ -1,6 +1,6 @@
 import { DEFAULT_COURSE, sameCourse, validCourse } from '../shared/study.js';
 import type { StudyCourse } from '../shared/study.js';
-import { lazy, Suspense, useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { GAME_LEVELS } from '../shared/game-levels.js';
 import type { GameLevel } from '../shared/game-levels.js';
 import { isEggView } from '../shared/egg.js';
@@ -29,6 +29,7 @@ import { useRoom } from './use-room.js';
 
 const RaceGame = lazy(() => import('./race-game.js').then(module => ({ default: module.RaceGame })));
 const RallyGame = lazy(() => import('./rally-game.js').then(module => ({ default: module.RallyGame })));
+const BrainChallenges = lazy(() => import('./brain-challenges.js').then(module => ({ default: module.BrainChallenges })));
 
 type Game = ReturnType<typeof useRoom>;
 const seatName = { left: '左桨', right: '右桨' } as const;
@@ -58,6 +59,24 @@ export function App() {
   const [race, setRace] = useState<'create' | 'join' | TournamentMode | null>(() =>
     new URLSearchParams(window.location.search).has('race') ? 'join' : null);
   const [rally, setRally] = useState(() => new URLSearchParams(window.location.search).has('rally'));
+  const [brain, setBrain] = useState(() => new URLSearchParams(window.location.search).has('brain'));
+  const openBrain = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('brain', '1');
+    window.history.pushState({}, '', url);
+    setBrain(true);
+  };
+  const closeBrain = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('brain');
+    window.history.replaceState({}, '', url);
+    setBrain(false);
+  };
+  useEffect(() => {
+    const syncBrain = () => setBrain(new URLSearchParams(window.location.search).has('brain'));
+    window.addEventListener('popstate', syncBrain);
+    return () => window.removeEventListener('popstate', syncBrain);
+  }, []);
   const openRally = () => {
     const url = new URL(window.location.href);
     url.searchParams.set('rally', '2');
@@ -90,22 +109,24 @@ export function App() {
       {game.error && <p className="notice" role="alert">{game.error}</p>}
       {quest && !game.room
         ? <QuestGame initialMode={quest} onExit={() => setQuest(null)} />
-        : rally && !game.room
-          ? <Suspense fallback={<p role="status">正在打开知识赛车…</p>}><RallyGame course={course} onCourse={rememberCourse} onExit={closeRally} /></Suspense>
-          : race && !game.room
-            ? <Suspense fallback={<p role="status">正在打开比赛大厅…</p>}><RaceGame course={course} rememberCourse={rememberCourse} initialAction={race} onExit={() => setRace(null)} /></Suspense>
-            : game.room && game.seat
-              ? !game.room.run
-                ? <RoomLobby room={game.room} seat={game.seat} game={game} />
-                : isMineView(game.room.run)
-                  ? <MineStage run={game.room.run} phase={game.room.phase} seat={game.seat} game={game} />
-                  : isEggView(game.room.run)
-                    ? <EggStage run={game.room.run} phase={game.room.phase} seat={game.seat} game={game} />
-                    : isSubView(game.room.run)
-                      ? <SubStage run={game.room.run} phase={game.room.phase} seat={game.seat} game={game} />
-                      : <RiverStage run={game.room.run} room={game.room} seat={game.seat} game={game} />
-        : <GameCatalog game={game} course={course} change={rememberCourse} initialCode={initialCode}
-          onQuest={setQuest} onRace={setRace} onRally={openRally} />}
+        : brain && !game.room
+          ? <Suspense fallback={<p role="status">正在打开智力挑战…</p>}><BrainChallenges onExit={closeBrain} /></Suspense>
+          : rally && !game.room
+            ? <Suspense fallback={<p role="status">正在打开知识赛车…</p>}><RallyGame course={course} onCourse={rememberCourse} onExit={closeRally} /></Suspense>
+            : race && !game.room
+              ? <Suspense fallback={<p role="status">正在打开比赛大厅…</p>}><RaceGame course={course} rememberCourse={rememberCourse} initialAction={race} onExit={() => setRace(null)} /></Suspense>
+              : game.room && game.seat
+                ? !game.room.run
+                  ? <RoomLobby room={game.room} seat={game.seat} game={game} />
+                  : isMineView(game.room.run)
+                    ? <MineStage run={game.room.run} phase={game.room.phase} seat={game.seat} game={game} />
+                    : isEggView(game.room.run)
+                      ? <EggStage run={game.room.run} phase={game.room.phase} seat={game.seat} game={game} />
+                      : isSubView(game.room.run)
+                        ? <SubStage run={game.room.run} phase={game.room.phase} seat={game.seat} game={game} />
+                        : <RiverStage run={game.room.run} room={game.room} seat={game.seat} game={game} />
+                : <GameCatalog game={game} course={course} change={rememberCourse} initialCode={initialCode}
+                  onQuest={setQuest} onRace={setRace} onRally={openRally} onBrain={openBrain} />}
     </main>
   </div>;
 }

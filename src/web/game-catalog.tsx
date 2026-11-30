@@ -27,7 +27,7 @@ import './home.css';
 const RacePreview = lazy(() => import('./race-preview.js'));
 
 type Game = ReturnType<typeof useRoom>;
-type CatalogId = 'river' | 'quest' | 'race' | 'rally' | TournamentMode;
+type CatalogId = 'river' | 'quest' | 'race' | 'rally' | 'brain' | TournamentMode;
 
 export function courseInfo(level: GameLevel) {
   if (level === 'mine') return { title: MINE_TITLE, summary: MINE_SUMMARY, chapter: MINE_LEVEL_TITLE };
@@ -105,6 +105,13 @@ const ENTRIES: CatalogEntry[] = [
     more: '6 条成长赛道一路开向远方。无需联机，进度自动保存；闯关卡赚改装点，升级引擎、轮胎与氮气，把知识开向远方。',
     chips: ['单人 · 无需联机', '6 条成长赛道', '5 款重卡', '进度自动保存'],
   },
+  {
+    id: 'brain', name: '智力挑战', icon: '思', accent: '#b8e6cf',
+    category: '数学思维', players: '单人自学',
+    lede: '10 个二年级数学思维主题：间隔、排队、逆向还原、盈亏分组、找规律、年龄、逻辑、统筹、周期和空间图形。',
+    more: '每课先用生活情境讲清一个方法，再看图解示例，最后完成 2 道选择、填空或排序挑战。提示分两层，完成后获得星星；进度自动保存在本机。',
+    chips: ['10 个思维主题', '20 道互动挑战', '分层提示与解析', '进度自动保存'],
+  },
   ...(Object.keys(TOURNAMENTS) as TournamentMode[]).map(id => ({
     id,
     name: TOURNAMENTS[id].name,
@@ -123,7 +130,7 @@ const ENTRIES: CatalogEntry[] = [
   })),
 ];
 
-export function GameCatalog({ game, course, change, initialCode, onQuest, onRace, onRally }: {
+export function GameCatalog({ game, course, change, initialCode, onQuest, onRace, onRally, onBrain }: {
   game: Game;
   course: StudyCourse;
   change: (course: StudyCourse) => void;
@@ -131,6 +138,7 @@ export function GameCatalog({ game, course, change, initialCode, onQuest, onRace
   onQuest: (mode: 'solo' | 'coop') => void;
   onRace: (action: 'create' | 'join' | TournamentMode) => void;
   onRally: () => void;
+  onBrain: () => void;
 }) {
   const [selected, setSelected] = useState<CatalogId>('river');
   const [code, setCode] = useState(initialCode);
@@ -177,7 +185,12 @@ export function GameCatalog({ game, course, change, initialCode, onQuest, onRace
             <button className="primary" onClick={onRally}>直接开始</button>
             <span className="catalog-note">无需联机 · 进度自动保存</span>
           </>
-          : <>
+          : id === 'brain'
+            ? <>
+              <button className="primary" onClick={onBrain}>进入智力挑战</button>
+              <span className="catalog-note">二年级 · 无需联机 · 自动保存</span>
+            </>
+            : <>
             <button className="primary" onClick={() => onRace(id)}>创建房间</button>
             <button className="secondary" onClick={() => onRace('join')}>加入房间</button>
           </>;
@@ -199,7 +212,12 @@ export function GameCatalog({ game, course, change, initialCode, onQuest, onRace
           ? <figure className="rally-entry catalog-rally">
             <div className="rally-entry-art" aria-hidden="true"><span>单人</span><strong>6</strong><small>成长赛道</small></div>
           </figure>
-          : <div className="catalog-art-banner" style={{
+          : id === 'brain'
+            ? <figure className="brain-catalog-art">
+              <img src="/art/brain-trail-hero.webp" alt="孩子沿着森林小路探索数学思维谜题" />
+              <figcaption><strong>10</strong><span>个思维主题<br />20 道互动挑战</span></figcaption>
+            </figure>
+            : <div className="catalog-art-banner" style={{
             backgroundImage: `url(${TOURNAMENT_META[id].art})`,
             backgroundSize: TOURNAMENT_META[id].size,
             backgroundPosition: TOURNAMENT_META[id].position,
