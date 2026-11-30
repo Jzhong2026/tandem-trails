@@ -1,5 +1,5 @@
 import type { RaceQuestion } from '../shared/race-questions.js';
-import { gradeChallenge, makeChallenges } from '../shared/learning.js';
+import { gradeChallenge, learningRoundPoints, makeChallenges } from '../shared/learning.js';
 import type {
   Challenge,
   LearningAction,
@@ -81,7 +81,7 @@ export class LearningMatch {
           ? `${q.options[picks[0]]} + ${q.options[picks[1]]} = ${q.target}。${q.explanation}`
           : q.explanation,
     };
-    if (correct) player.score++;
+    if (correct) player.score += learningRoundPoints(player.round, this.questions.length);
     player.completed++;
     return true;
   }

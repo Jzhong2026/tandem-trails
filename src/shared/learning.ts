@@ -75,6 +75,18 @@ function shuffled<T>(values: readonly T[], random: () => number): T[] {
   return copy;
 }
 
+const LEARNING_ROUNDS = 8;
+const WARMUP_ROUNDS = 3;
+
+export function learningPhase(round: number, total: number) {
+  if (round === total - 1) return 'final';
+  return round < WARMUP_ROUNDS ? 'warmup' : 'challenge';
+}
+
+export function learningRoundPoints(round: number, total: number): number {
+  return learningPhase(round, total) === 'final' ? 2 : 1;
+}
+
 export function makeChallenges(mode: LearningMode, bank: RaceQuestion[], random = Math.random): Challenge[] {
   const subject = { lantern: 'chinese', orbit: 'math', parcel: 'english' }[mode];
   const pool = shuffled(
@@ -96,8 +108,8 @@ export function makeChallenges(mode: LearningMode, bank: RaceQuestion[], random 
       used.add(key);
       return true;
     })
-    .slice(0, 6);
-  return questions.map((q) => {
+    .slice(0, LEARNING_ROUNDS);
+  return questions.map((q, round) => {
     const explanation = q.explain;
     if (mode === 'lantern') {
       const options = shuffled(q.options, random);
@@ -113,9 +125,16 @@ export function makeChallenges(mode: LearningMode, bank: RaceQuestion[], random 
     }
     if (mode === 'orbit') {
       const target = Number(q.options[q.answer]);
-      const a = Math.max(1, Math.floor(target / 3)),
-        b = Number((target - a).toFixed(3));
-      const numbers = [a, b, a + 2, a + 4, b + 3];
+      const warmup = learningPhase(round, questions.length) === 'warmup';
+      const base = Math.max(1, Math.floor(target / 3));
+      const a = !warmup && target === 2 * base ? base - 1 : base;
+      const complement = (value: number) => Number((target - value).toFixed(3));
+      const b = complement(a);
+      // Extra pairs widen the search while keeping several valid ways to fuel the rocket.
+      const low = Math.floor(Math.min(a, b)) - 1;
+      const numbers = warmup
+        ? [a, b, a + 2, a + 4, b + 3]
+        : [a, b, low, complement(low), low - 1, complement(low - 1), low - 2];
       const options = shuffled(numbers.map(String), random);
       const first = options.indexOf(String(a));
       const second = options.findIndex((v, i) => i !== first && v === String(b));

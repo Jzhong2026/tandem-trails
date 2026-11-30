@@ -199,10 +199,11 @@ test('home entry tokens resolve and disabled localStorage does not white-screen 
     });
   });
   await page.goto('/');
+  await page.getByRole('button', { name: '知识赛车 · 单人闯关', exact: true }).click();
   const token = await page.locator('.rally-entry').evaluate(element => getComputedStyle(element).getPropertyValue('--rally-accent').trim());
   expect(token).not.toBe('');
   await page.screenshot({ path: testInfo.outputPath('rally-home-entry.png'), fullPage: true });
-  await page.getByRole('button', { name: /进入全新知识赛车/ }).click();
+  await page.getByRole('button', { name: '直接开始' }).click();
   await expect(page.getByRole('heading', { name: '把知识 开向远方' })).toBeVisible();
   await page.getByRole('button', { name: '选择 Scania S 520' }).click();
   await expect(page.locator('.rally-vehicle-title h3')).toHaveText('Scania S 520');
@@ -261,6 +262,7 @@ test('race lobby shares the chosen semester and subject with joining players', a
   await page.getByRole('combobox', { name: '上海课程', exact: true }).selectOption('3');
   await page.getByRole('combobox', { name: '学期', exact: true }).selectOption('2');
   await page.getByLabel('比赛学科').selectOption('math');
+  await page.getByRole('button', { name: '知识赛车', exact: true }).click();
   await page.getByRole('button', { name: '单人 / 创建比赛' }).click();
   const guest = await browser.newPage();
   try {

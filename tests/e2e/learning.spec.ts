@@ -21,6 +21,9 @@ for (const mode of Object.keys(LEARNING_GAMES) as LearningMode[]) {
       const term = host.getByRole('combobox', { name: '学期', exact: true });
       await term.selectOption('2');
       await expect(term).toHaveValue('2');
+      await host.getByRole('button', { name: '创建房间' }).click();
+      // .race-lobby also matches the pre-room panel; wait for the code so the URL carries ?race=.
+      await expect(host.locator('.race-invite-top strong')).toHaveText(/^[A-Z2-9]{6}$/);
       await guest.goto(host.url());
       await expect(guest.getByRole('combobox', { name: '学期', exact: true })).toHaveValue('2');
       await host.getByRole('button', { name: '我准备好了' }).click();
@@ -32,10 +35,13 @@ for (const mode of Object.keys(LEARNING_GAMES) as LearningMode[]) {
       await guest.reload();
       await expect(guest.locator('.learning-clue')).toBeVisible();
       const bank = questionsFor({ grade: 2, term: 2 });
-      for (let round = 0; round < 6; round++) {
+      for (let round = 0; round < 8; round++) {
         const prompt = await host.locator('.learning-console h2').innerText();
         const q = bank.find((item) => item.prompt === prompt)!;
         for (const page of [host, guest]) {
+          const counter = page.locator('.learning-counter');
+          await expect(counter).toContainText(round < 3 ? '热身' : round < 7 ? '挑战' : '决胜');
+          if (round === 7) await expect(counter).toContainText('本题答对得 2 分');
           const pieces = page.locator('.learning-piece');
           if (mode === 'lantern')
             await page.getByRole('button', { name: q.options[q.answer], exact: true }).click();
@@ -56,12 +62,19 @@ for (const mode of Object.keys(LEARNING_GAMES) as LearningMode[]) {
             await pieces.nth(second).click();
             await page.getByRole('button', { name: '注入能量' }).click();
           }
-          await expect(page.locator('.learning-feedback')).toContainText('答对了');
-          await page.getByRole('button', { name: round === 5 ? '完成比赛' : /下一关/ }).click();
+          await expect(page.locator('.learning-feedback')).toContainText(round === 7 ? '答对了！＋2 分' : '答对了！＋1 分');
+          await page.getByRole('button', { name: round === 7 ? '完成比赛' : /下一关/ }).click();
+          if (round === 7 && page === host) {
+            const waiting = host.locator('.learning-console');
+            await expect(waiting.getByRole('heading', { name: '你已答完' })).toBeVisible();
+            await expect(waiting.getByRole('list', { name: '答题进度和当前得分' })).toContainText(
+              '已答 7 / 8 题 · 当前得分 7 分',
+            );
+          }
         }
       }
       await expect(host.locator('.learning-console')).toContainText('比赛结束');
-      await expect(guest.locator('.learning-scores')).toContainText('6 分');
+      await expect(guest.locator('.learning-scores')).toContainText('9 分');
       await host.getByRole('button', { name: '再来一局' }).click();
       await expect(guest.locator('.race-lobby')).toBeVisible();
       expect(problems).toEqual([]);

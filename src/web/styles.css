@@ -63,15 +63,13 @@ h1, h2, p, figure { margin: 0; }
 .network.online::before { background: #a7efcc; box-shadow: 0 0 9px #8ee9bd70; }
 
 main { padding-bottom: 42px; }
-.home, .room-layout {
+.room-layout {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.45fr);
   gap: clamp(32px, 5vw, 78px);
   align-items: center;
   margin: clamp(52px, 9vh, 104px) 0;
 }
-.home h1 { font-size: clamp(3rem, 6vw, 5.5rem); line-height: 1.1; font-weight: 850; letter-spacing: -0.055em; }
-.home-description { margin: 24px 0; max-width: 22em; color: var(--light); line-height: 1.7; font-size: 1.08rem; }
 .primary, .secondary, .text-button {
   min-height: 46px;
   border-radius: 9px;
@@ -301,9 +299,7 @@ kbd { border: 1px solid var(--line); padding: 1px 4px; border-radius: 4px; }
   .site-header { min-height: 63px; }
   .brand { font-size: 20px; }
   .brand-mark { width: 30px; height: 29px; }
-  .home, .room-layout { grid-template-columns: minmax(0, 1fr); gap: 27px; margin: 34px 0 0; }
-  .home h1 { font-size: clamp(2.75rem, 11vw, 4.5rem); }
-  .home-description { margin: 14px 0 18px; font-size: 1rem; }
+  .room-layout { grid-template-columns: minmax(0, 1fr); gap: 27px; margin: 34px 0 0; }
   .join-form { margin-top: 18px; }
   .river-card figcaption { padding: 13px 16px; }
   .stage { margin-top: 21px; }

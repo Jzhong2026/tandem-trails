@@ -48,6 +48,9 @@ for (const mode of Object.keys(WORKSHOP_GAMES) as WorkshopMode[]) {
       await host.getByRole('button', { name: new RegExp(WORKSHOP_GAMES[mode].name) }).click();
       await host.getByRole('combobox', { name: '上海课程', exact: true }).selectOption('8');
       await host.getByRole('combobox', { name: '学期', exact: true }).selectOption('2');
+      await host.getByRole('button', { name: '创建房间' }).click();
+      // .race-lobby also matches the pre-room panel; wait for the code so the URL carries ?race=.
+      await expect(host.locator('.race-invite-top strong')).toHaveText(/^[A-Z2-9]{6}$/);
       await guest.goto(host.url());
       await expect(guest.getByRole('combobox', { name: '上海课程', exact: true })).toHaveValue('8');
       await host.getByRole('button', { name: '我准备好了' }).click();
@@ -125,7 +128,8 @@ test('choosing junior high in the main hall persists and opens the matching subj
   await page.locator('.lesson-reader summary').click();
   await expect(page.locator('.lesson-reader')).toContainText('电磁波');
   await page.getByRole('button', { name: /光镜工坊/ }).click();
-  await expect(page.locator('.race-lobby')).toBeVisible();
+  await page.getByRole('button', { name: '创建房间' }).click();
+  await expect(page.locator('.race-invite-top strong')).toHaveText(/^[A-Z2-9]{6}$/);
   await expect(grade).toHaveValue('9');
   await expect(term).toHaveValue('2');
 });

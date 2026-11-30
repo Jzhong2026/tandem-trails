@@ -25,12 +25,22 @@ for (let grade = 2; grade <= 9; grade++)
       }
       for (const mode of modes) {
         const rounds = makeChallenges(mode, bank, () => 0.43);
-        assert.equal(rounds.length, 6);
-        assert.equal(new Set(rounds.map((q) => q.prompt)).size, 6);
-        for (const q of rounds) {
+        assert.equal(rounds.length, 8);
+        assert.equal(new Set(rounds.map((q) => q.prompt)).size, 8);
+        for (const [round, q] of rounds.entries()) {
           assert.ok(q.solution.every((i) => i >= 0 && i < q.options.length));
           assert.ok(gradeChallenge(q, q.solution));
           assert.ok(q.explanation && q.hint);
+          if (mode === 'orbit') {
+            assert.equal(q.options.length, round < 3 ? 5 : 7);
+            if (round >= 3) {
+              assert.equal(new Set(q.options).size, 7);
+              const pairs = q.options.flatMap((_, first) =>
+                q.options.slice(first + 1).filter((_, offset) => gradeChallenge(q, [first, first + offset + 1])),
+              );
+              assert.ok(pairs.length >= 2);
+            }
+          }
           if (mode === 'parcel') assert.equal(q.options.length, 8);
         }
       }
@@ -46,7 +56,7 @@ test('shared clues, independent progress, duplicate answers and retirement', () 
   assert.equal(match.view(0)?.prompt, match.view(2)?.prompt);
   assert.equal(match.act(0, { type: 'hint', round: 0 }), true);
   assert.equal(match.view(2)?.helper, '小林');
-  for (let round = 0; round < 6; round++) {
+  for (let round = 0; round < 8; round++) {
     const view = match.view(2)!;
     const question = bank.find((q) => q.prompt === view.prompt)!;
     const index = view.options.indexOf(question.options[question.answer]);
@@ -54,11 +64,15 @@ test('shared clues, independent progress, duplicate answers and retirement', () 
     assert.equal(match.act(2, move), true);
     assert.equal(match.act(2, move), false);
     assert.equal(match.view(2)?.verdict?.correct, true);
+    assert.equal(match.view(2)?.scores[0].score, round === 7 ? 9 : round + 1);
+    assert.equal(match.view(2)?.done, false);
     assert.equal(match.act(2, { type: 'next', round }), true);
     assert.equal(match.act(2, move), false);
   }
   assert.equal(match.finished, false);
-  assert.equal(match.view(2)?.scores[0].score, 6);
+  assert.equal(match.view(2)?.done, true);
+  assert.equal(match.view(2)?.scores[0].completed, 8);
+  assert.equal(match.view(0)?.scores.find((player) => player.seat === 0)?.completed, 0);
   match.retire(0);
   assert.equal(match.finished, true);
 });

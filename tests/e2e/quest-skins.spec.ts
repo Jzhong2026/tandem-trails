@@ -6,6 +6,7 @@ test('the star sprout map lets each player pick a buddy and the run uses it', as
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(String(error)));
   await page.goto('/');
+  await page.getByRole('button', { name: '星芽大冒险', exact: true }).click();
   await page.getByRole('button', { name: '双人同乐' }).click();
   const cards = page.locator('.quest-buddies .buddy-card');
   await expect(cards).toHaveCount(2);

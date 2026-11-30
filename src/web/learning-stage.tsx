@@ -1,6 +1,6 @@
 import type { RaceAudio } from './race-audio.js';
 import { useEffect, useRef, useState } from 'react';
-import { LEARNING_GAMES } from '../shared/learning.js';
+import { LEARNING_GAMES, learningPhase, learningRoundPoints } from '../shared/learning.js';
 import type { LearningMode, LearningScore, LearningView } from '../shared/learning.js';
 import type { RaceGame } from './use-race-room.js';
 import { drawModel, models } from './diorama.js';
@@ -167,6 +167,9 @@ export function LearningStage({
     const timer = setTimeout(() => setIntro(false), 2200);
     return () => clearTimeout(timer);
   }, [intro]);
+  const phase = learningPhase(view.round, view.total);
+  const phaseLabel = { warmup: '热身', challenge: '挑战', final: '决胜' }[phase];
+  const points = learningRoundPoints(view.round, view.total);
   const final = game.room?.phase === 'finished';
   const disabled = game.connection !== 'online';
   const verdict = view.verdict?.correct;
@@ -234,8 +237,22 @@ export function LearningStage({
       <section className="learning-console">
         {view.done || final ? (
           <>
-            <h2>{final ? '比赛结束' : '已完成六关'}</h2>
-            <p>{final ? '每答对一关得一分，同分并列。' : '可以在上方看队友的进度。'}</p>
+            <h2>{final ? '比赛结束' : '你已答完'}</h2>
+            {final ? (
+              <p>普通题答对得 1 分，决胜题答对得 2 分，同分并列。</p>
+            ) : (
+              <>
+                <p role="status">其他玩家还在答题。</p>
+                <ul aria-label="答题进度和当前得分">
+                  {view.scores.map((player) => (
+                    <li key={player.seat}>
+                      {player.name} · {player.retired ? '退赛 · ' : ''}
+                      已答 {player.completed} / {view.total} 题 · 当前得分 {player.score} 分
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
             {final && (
               <button className="rbtn primary" disabled={disabled || game.busy} onClick={() => game.replay()}>
                 再来一局
@@ -245,7 +262,8 @@ export function LearningStage({
         ) : (
           <>
             <div className="learning-counter">
-              {LEARNING_GAMES[mode].subject} · 第 {view.round + 1} / {view.total} 关
+              {LEARNING_GAMES[mode].subject} · 第 {view.round + 1} / {view.total} 关 · {phaseLabel}
+              {phase === 'final' && ' · 本题答对得 2 分'}
             </div>
             <h2 lang={mode === 'parcel' ? 'en' : undefined}>{view.prompt}</h2>
             {mode === 'parcel' && 'speechSynthesis' in window && (
@@ -255,7 +273,7 @@ export function LearningStage({
             )}
             {view.verdict ? (
               <div className={`learning-feedback${view.verdict.correct ? ' won' : ''}`} role="status">
-                <strong>{view.verdict.correct ? '答对了！＋1 分' : '一起看看答案'}</strong>
+                <strong>{view.verdict.correct ? `答对了！＋${points} 分` : '一起看看答案'}</strong>
                 <p>{view.verdict.explanation}</p>
                 <button
                   className="rbtn primary"

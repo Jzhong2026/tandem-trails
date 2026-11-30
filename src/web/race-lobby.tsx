@@ -96,9 +96,9 @@ export function RaceLobby({ room, seat, game, onExit }: Props) {
       <div className="race-panel">
         <StudyPicker course={room.course} raceSubjects={room.mode === 'race'} disabled={disabled || !isHost} change={course=>game.config({course})}/>
         {room.mode !== 'race' ? <div className={`learning-console ${room.mode}`}>
-          <span>{TOURNAMENTS[room.mode].subject} · {isWorkshopMode(room.mode)?'四站合力赛':'六关挑战'}</span>
+          <span>{TOURNAMENTS[room.mode].subject} · {isWorkshopMode(room.mode)?'四站合力赛':'八关挑战'}</span>
           <h2>{TOURNAMENTS[room.mode].name}</h2>
-          <p>{TOURNAMENTS[room.mode].rule}</p><p>{isWorkshopMode(room.mode)?'全桌共用棋盘。每站成功，参与操作的选手各得一星，完成检验的选手再得一星。':'每人完成相同的六关。答对得一分，同分并列，可以给队友分享线索。'}</p>
+          <p>{TOURNAMENTS[room.mode].rule}</p><p>{isWorkshopMode(room.mode)?'全桌共用棋盘。每站成功，参与操作的选手各得一星，完成检验的选手再得一星。':'每人完成相同的八关。普通题答对得 1 分，决胜题答对得 2 分，同分并列，可以给队友分享线索。'}</p>
         </div> : <><h2>赛道与规则 {isHost && <span className="race-chip amber">房主设置</span>}</h2>
         <div className="race-tracks">
           {RACE_TRACKS.map(track => <button key={track.id} className="race-track"

@@ -31,6 +31,7 @@ test('solo racer creates a room, answers quizzes and reaches the finish', async 
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(String(error)));
   await page.goto('/');
+  await page.getByRole('button', { name: '知识赛车', exact: true }).click();
   await page.getByRole('button', { name: '单人 / 创建比赛' }).click();
   await expect(page.locator('.race-lobby')).toBeVisible();
   await expect(page.locator('.race-invite-top strong')).toHaveText(/^[A-Z2-9]{6}$/);
@@ -74,6 +75,7 @@ test('a wrong answer must be reviewed before the next race can start', async ({ 
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(String(error)));
   await page.goto('/');
+  await page.getByRole('button', { name: '知识赛车', exact: true }).click();
   await page.getByRole('button', { name: '单人 / 创建比赛' }).click();
   for (let i = 0; i < 4; i++) {
     await page.locator('.race-stepper button').nth(1).click();
@@ -121,6 +123,7 @@ test('two players join the same room and see each other in the HUD', async ({ br
   page2.on('pageerror', error => errors.push(`p2:${error}`));
 
   await page1.goto('/');
+  await page1.getByRole('button', { name: '知识赛车', exact: true }).click();
   await page1.getByRole('button', { name: '单人 / 创建比赛' }).click();
   await expect(page1.locator('.race-invite-top strong')).toBeVisible();
   const code = (await page1.locator('.race-invite-top strong').textContent())?.trim() ?? '';
@@ -161,6 +164,7 @@ test('mobile layout shows touch pads and keeps the HUD readable', async ({ brows
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(String(error)));
   await page.goto('/');
+  await page.getByRole('button', { name: '知识赛车', exact: true }).click();
   await page.getByRole('button', { name: '单人 / 创建比赛' }).click();
   await page.getByRole('button', { name: '我准备好了' }).click();
   await page.getByRole('button', { name: /开始比赛/ }).click();
