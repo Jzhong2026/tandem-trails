@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
+import { BRAIN_LESSONS, BRAIN_QUESTION_COUNT } from '../shared/brain-challenges.js';
 import {
   EGG_LEVEL_TITLE, EGG_SUMMARY, EGG_TITLE, EGG2_LEVEL_TITLE, EGG2_SUMMARY,
   isEggLevel, isMineLevel, isSubLevel, MINE_LEVEL_TITLE, MINE_SUMMARY, MINE_TITLE, MINE2_LEVEL_TITLE, MINE2_SUMMARY,
@@ -108,9 +109,9 @@ const ENTRIES: CatalogEntry[] = [
   {
     id: 'brain', name: '智力挑战', icon: '思', accent: '#b8e6cf',
     category: '数学思维', players: '单人自学',
-    lede: '10 个二年级数学思维主题：间隔、排队、逆向还原、盈亏分组、找规律、年龄、逻辑、统筹、周期和空间图形。',
+    lede: '在生活里练二年级数学思维。从数间隔、找规律，到搭配早餐、比较轻重和看图数票，每课解决一个小问题。',
     more: '每课先用生活情境讲清一个方法，再看图解示例，最后完成 2 道选择、填空或排序挑战。提示分两层，完成后获得星星；进度自动保存在本机。',
-    chips: ['10 个思维主题', '20 道互动挑战', '分层提示与解析', '进度自动保存'],
+    chips: [`${BRAIN_LESSONS.length} 个思维主题`, `${BRAIN_QUESTION_COUNT} 道互动挑战`, '分层提示与解析', '进度自动保存'],
   },
   ...(Object.keys(TOURNAMENTS) as TournamentMode[]).map(id => ({
     id,
@@ -215,7 +216,7 @@ export function GameCatalog({ game, course, change, initialCode, onQuest, onRace
           : id === 'brain'
             ? <figure className="brain-catalog-art">
               <img src="/art/brain-trail-hero.webp" alt="孩子沿着森林小路探索数学思维谜题" />
-              <figcaption><strong>10</strong><span>个思维主题<br />20 道互动挑战</span></figcaption>
+              <figcaption><strong>{BRAIN_LESSONS.length}</strong><span>个思维主题<br />{BRAIN_QUESTION_COUNT} 道互动挑战</span></figcaption>
             </figure>
             : <div className="catalog-art-banner" style={{
             backgroundImage: `url(${TOURNAMENT_META[id].art})`,

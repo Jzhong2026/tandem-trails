@@ -1,5 +1,5 @@
 import type { BrainProgress } from '../shared/brain-challenges.js';
-import { BRAIN_LESSONS } from '../shared/brain-challenges.js';
+import { BRAIN_LESSONS, BRAIN_QUESTION_COUNT } from '../shared/brain-challenges.js';
 
 export function BrainHome({ progress, onSelect }: {
   progress: BrainProgress;
@@ -14,7 +14,7 @@ export function BrainHome({ progress, onSelect }: {
       <div className="brain-hero-copy">
         <span className="brain-eyebrow">二年级 · 数学思维拓展</span>
         <h1>把数学<br /><em>玩成一场探险</em></h1>
-        <p>10 个生活里的思维挑战，从数间隔、排队到找规律、安排时间。先看方法，再动手想，每一课只需要几分钟。</p>
+        <p>给早餐配饮品，用天平称玩具，读懂班级投票图。选一个生活里的数学问题，跟着图解学一招，再自己试一试。</p>
         <div className="brain-hero-actions">
           <button type="button" className="brain-primary" onClick={() => onSelect(nextLesson.id)}>
             {completed ? '继续学习' : '从第一课开始'}
@@ -22,8 +22,8 @@ export function BrainHome({ progress, onSelect }: {
           <span>无需联机 · 进度自动保存</span>
         </div>
         <dl className="brain-hero-stats">
-          <div><dt>10</dt><dd>思维主题</dd></div>
-          <div><dt>20</dt><dd>互动挑战</dd></div>
+          <div><dt>{BRAIN_LESSONS.length}</dt><dd>思维主题</dd></div>
+          <div><dt>{BRAIN_QUESTION_COUNT}</dt><dd>互动挑战</dd></div>
           <div><dt>{stars}</dt><dd>已获星星</dd></div>
         </dl>
       </div>

@@ -12,7 +12,7 @@ import {
 } from '../src/shared/brain-challenges.js';
 
 test('every thinking lesson has two solvable practice questions', () => {
-  assert.equal(BRAIN_LESSONS.length, 10);
+  assert.equal(BRAIN_LESSONS.length, 13);
   for (const lesson of BRAIN_LESSONS) {
     assert.equal(lesson.questions.length, 2, lesson.id);
     assert.ok(lesson.methodSteps.length >= 3, lesson.id);

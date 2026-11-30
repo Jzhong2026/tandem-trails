@@ -8,7 +8,7 @@ test('a child can finish a lesson, earn stars and keep progress after reload', a
   await page.getByRole('button', { name: '进入智力挑战' }).click();
   await expect(page).toHaveURL(/\?brain=1/);
   await expect(page.getByRole('heading', { name: /把数学/ })).toBeVisible();
-  await expect(page.locator('.brain-lesson-card')).toHaveCount(10);
+  await expect(page.locator('.brain-lesson-card')).toHaveCount(13);
   await expect(page.locator('.brain-hero-art img')).toHaveJSProperty('complete', true);
   expect(await page.locator('.brain-hero-art img').evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
 
@@ -33,9 +33,36 @@ test('a child can finish a lesson, earn stars and keep progress after reload', a
   await expect(page.getByRole('heading', { name: '先找“被数了两次”的人' })).toBeVisible();
 
   await page.reload();
-  await expect(page.locator('.brain-map-heading')).toContainText('已完成 1 / 10 课');
+  await expect(page.locator('.brain-map-heading')).toContainText('已完成 1 / 13 课');
   await expect(page.locator('.brain-lesson-card').first().locator('.brain-stars .earned')).toHaveCount(3);
   expect(errors).toEqual([]);
+});
+
+test('the three new lessons can be completed in sequence and keep their stars', async ({ page }) => {
+  await page.goto('/?brain=1');
+  await page.getByRole('button', { name: /早餐搭配/ }).click();
+  const lessons = [
+    { title: '早餐搭配', number: '6', choice: '4 种' },
+    { title: '天平换一换', number: '5', choice: '左盘重' },
+    { title: '读懂图画统计表', number: '15', choice: '3 颗星' },
+  ];
+  for (const [index, lesson] of lessons.entries()) {
+    await expect(page.getByRole('heading', { name: lesson.title, exact: true })).toBeVisible();
+    await page.getByRole('button', { name: '开始挑战' }).click();
+    await page.getByRole('spinbutton', { name: '答案' }).fill(lesson.number);
+    await page.getByRole('button', { name: '检查答案' }).click();
+    await page.getByRole('button', { name: '下一题' }).click();
+    await page.getByRole('button', { name: new RegExp(lesson.choice) }).click();
+    await page.getByRole('button', { name: '检查答案' }).click();
+    await page.getByRole('button', { name: '完成本课' }).click();
+    await expect(page.locator('.brain-stars.large .earned')).toHaveCount(3);
+    await page.getByRole('button', { name: index === lessons.length - 1 ? '查看全部课程' : '学习下一课' }).click();
+  }
+  await page.reload();
+  await expect(page.locator('.brain-map-heading')).toContainText('已完成 3 / 13 课');
+  for (const lesson of lessons) {
+    await expect(page.getByRole('button', { name: new RegExp(lesson.title) }).locator('.earned')).toHaveCount(3);
+  }
 });
 
 test('hints, wrong-answer explanations and ordered steps work together', async ({ page }) => {
