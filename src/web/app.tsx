@@ -69,6 +69,7 @@ export function App() {
   const closeBrain = () => {
     const url = new URL(window.location.href);
     url.searchParams.delete('brain');
+    if (url.hash.startsWith('#brain-chapter-')) url.hash = '';
     window.history.replaceState({}, '', url);
     setBrain(false);
   };
@@ -94,6 +95,12 @@ export function App() {
   ).slice(0, ROOM_CODE_LENGTH);
   const online = game.connection === 'online';
 
+  if (brain && !quest && !game.room) {
+    return <main className="shell"><Suspense fallback={<p role="status">正在打开智力挑战…</p>}>
+      <BrainChallenges onExit={closeBrain} />
+    </Suspense></main>;
+  }
+
   return <div className="shell">
     <header className="site-header">
       <div className="brand"><span className="brand-mark" aria-hidden="true"><i /><i /></span>Tandem Trails</div>
@@ -109,24 +116,22 @@ export function App() {
       {game.error && <p className="notice" role="alert">{game.error}</p>}
       {quest && !game.room
         ? <QuestGame initialMode={quest} onExit={() => setQuest(null)} />
-        : brain && !game.room
-          ? <Suspense fallback={<p role="status">正在打开智力挑战…</p>}><BrainChallenges onExit={closeBrain} /></Suspense>
-          : rally && !game.room
-            ? <Suspense fallback={<p role="status">正在打开知识赛车…</p>}><RallyGame course={course} onCourse={rememberCourse} onExit={closeRally} /></Suspense>
-            : race && !game.room
-              ? <Suspense fallback={<p role="status">正在打开比赛大厅…</p>}><RaceGame course={course} rememberCourse={rememberCourse} initialAction={race} onExit={() => setRace(null)} /></Suspense>
-              : game.room && game.seat
-                ? !game.room.run
-                  ? <RoomLobby room={game.room} seat={game.seat} game={game} />
-                  : isMineView(game.room.run)
-                    ? <MineStage run={game.room.run} phase={game.room.phase} seat={game.seat} game={game} />
-                    : isEggView(game.room.run)
-                      ? <EggStage run={game.room.run} phase={game.room.phase} seat={game.seat} game={game} />
-                      : isSubView(game.room.run)
-                        ? <SubStage run={game.room.run} phase={game.room.phase} seat={game.seat} game={game} />
-                        : <RiverStage run={game.room.run} room={game.room} seat={game.seat} game={game} />
-                : <GameCatalog game={game} course={course} change={rememberCourse} initialCode={initialCode}
-                  onQuest={setQuest} onRace={setRace} onRally={openRally} onBrain={openBrain} />}
+        : rally && !game.room
+          ? <Suspense fallback={<p role="status">正在打开知识赛车…</p>}><RallyGame course={course} onCourse={rememberCourse} onExit={closeRally} /></Suspense>
+          : race && !game.room
+            ? <Suspense fallback={<p role="status">正在打开比赛大厅…</p>}><RaceGame course={course} rememberCourse={rememberCourse} initialAction={race} onExit={() => setRace(null)} /></Suspense>
+            : game.room && game.seat
+              ? !game.room.run
+                ? <RoomLobby room={game.room} seat={game.seat} game={game} />
+                : isMineView(game.room.run)
+                  ? <MineStage run={game.room.run} phase={game.room.phase} seat={game.seat} game={game} />
+                  : isEggView(game.room.run)
+                    ? <EggStage run={game.room.run} phase={game.room.phase} seat={game.seat} game={game} />
+                    : isSubView(game.room.run)
+                      ? <SubStage run={game.room.run} phase={game.room.phase} seat={game.seat} game={game} />
+                      : <RiverStage run={game.room.run} room={game.room} seat={game.seat} game={game} />
+              : <GameCatalog game={game} course={course} change={rememberCourse} initialCode={initialCode}
+                onQuest={setQuest} onRace={setRace} onRally={openRally} onBrain={openBrain} />}
     </main>
   </div>;
 }

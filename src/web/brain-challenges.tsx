@@ -27,6 +27,7 @@ export function BrainChallenges({ onExit }: { onExit: () => void }) {
   const [storage] = useState(safeBrainStorage);
   const [progress, setProgress] = useState<BrainProgress>(() => loadBrainProgress(storage));
   const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
+  const returnToLesson = useRef<string | null>(null);
   const [muted, setMuted] = useState(false);
   const [storageWarning, setStorageWarning] = useState(false);
   const audioRef = useRef<RaceAudio | null>(null);
@@ -34,7 +35,16 @@ export function BrainChallenges({ onExit }: { onExit: () => void }) {
   const audio = audioRef.current;
 
   useEffect(() => () => audio.dispose(), [audio]);
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'auto' }); }, [activeLessonId]);
+  useEffect(() => {
+    if (!activeLessonId && returnToLesson.current) {
+      const card = document.getElementById(`brain-card-${returnToLesson.current}`);
+      card?.focus({ preventScroll: true });
+      card?.scrollIntoView({ block: 'nearest' });
+      returnToLesson.current = null;
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [activeLessonId]);
 
   const toggleMute = () => {
     audio.unlock();
@@ -73,7 +83,10 @@ export function BrainChallenges({ onExit }: { onExit: () => void }) {
         key={activeLesson.id}
         lesson={activeLesson}
         hasNext={activeIndex >= 0 && activeIndex + 1 < BRAIN_LESSONS.length}
-        onExit={() => setActiveLessonId(null)}
+        onExit={() => {
+          returnToLesson.current = activeLesson.id;
+          setActiveLessonId(null);
+        }}
         onNextLesson={() => setActiveLessonId(BRAIN_LESSONS[activeIndex + 1]?.id ?? null)}
         onComplete={completeLesson}
         audio={audio}

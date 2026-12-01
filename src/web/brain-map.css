@@ -1,0 +1,176 @@
+.brain-atlas .brain-hero {
+  display: flex;
+  align-items: center;
+  min-height: 360px;
+  background: #173a31;
+}
+
+.brain-atlas .brain-hero-art {
+  position: absolute;
+  inset: 0 0 0 33%;
+  min-height: 0;
+}
+
+.brain-atlas .brain-hero-art img { object-position: 56% center; }
+.brain-atlas .brain-hero-art::after {
+  background: linear-gradient(90deg, #173a31, #173a3166 23%, transparent 46%);
+}
+
+.brain-atlas .brain-hero-copy {
+  width: 55%;
+  padding: clamp(25px, 4vw, 56px);
+  background: linear-gradient(90deg, #173a31 65%, #173a3100);
+}
+
+.brain-atlas .brain-hero h1 {
+  font-family: "STIX Two Text", "Songti SC", SimSun, serif;
+  font-size: clamp(2.5rem, 4.5vw, 4.2rem);
+  line-height: 1.13;
+  letter-spacing: -.04em;
+}
+
+.brain-atlas .brain-hero-copy > p {
+  max-width: 24em;
+  margin: 15px 0 0;
+  color: #ebf2e6;
+  line-height: 1.75;
+}
+
+.brain-atlas .brain-hero-actions { gap: 10px 20px; margin-top: 20px; }
+.brain-atlas .brain-primary { font-weight: 800; }
+.atlas-lab-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: #fff2d5;
+  font-size: .9rem;
+  font-weight: 700;
+  text-underline-offset: 5px;
+}
+
+.atlas-lab-link:focus-visible { outline: 3px solid #ffbe7d; outline-offset: 3px; }
+.atlas-next-lesson { margin-top: 10px; color: #cadbd0; font-size: .8rem; }
+
+.atlas-map {
+  --atlas-ink: #203c33;
+  --atlas-muted: #526557;
+  --atlas-paper: #f6f1dd;
+  margin-top: clamp(20px, 3vw, 36px);
+  padding: clamp(18px, 3.6vw, 46px);
+  border-radius: 24px;
+  background-color: var(--atlas-paper);
+  background-image: radial-gradient(#52655720 .8px, transparent .8px);
+  background-size: 14px 14px;
+  color: var(--atlas-ink);
+  color-scheme: light;
+}
+
+.brain-atlas .brain-map-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  padding-bottom: clamp(16px, 2.5vw, 28px);
+  border-bottom: 1px solid #687c643f;
+}
+
+.brain-atlas .brain-map-heading h2 { margin: 0; color: var(--atlas-ink); }
+.brain-atlas .brain-map-heading p { margin: 6px 0 0; color: var(--atlas-muted); font-size: .88rem; }
+.atlas-progress { width: min(100%, 218px); color: var(--atlas-muted); font-size: .82rem; }
+.atlas-progress > div { display: flex; gap: 12px; justify-content: space-between; }
+.brain-atlas .atlas-progress strong { color: var(--atlas-ink); }
+.atlas-progress b { color: #986121; }
+.atlas-progress progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin-top: 9px;
+  appearance: none;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: #d8dbbf;
+  color: #3f7151;
+}
+.atlas-progress progress::-webkit-progress-bar { background: #d8dbbf; }
+.atlas-progress progress::-webkit-progress-value { border-radius: 8px; background: #3f7151; }
+.atlas-progress progress::-moz-progress-bar { border-radius: 8px; background: #3f7151; }
+
+.atlas-chapter { --route-ink: #367157; --route-tint: #e5eed9; margin-top: clamp(24px, 3vw, 36px); }
+.atlas-reason { --route-ink: #346278; --route-tint: #deebee; }
+.atlas-lab { --route-ink: #95552b; --route-tint: #f6e4cd; }
+.atlas-chapter-head { display: flex; align-items: center; gap: 10px; margin: 0 0 13px; }
+.atlas-chapter-head h3 { margin: 0; font-size: clamp(1.1rem, 2vw, 1.45rem); scroll-margin-top: 22px; }
+.atlas-chapter-head h3:focus-visible { outline: 2px solid var(--route-ink); outline-offset: 4px; }
+.atlas-chapter-head > span:last-child { margin-left: auto; color: var(--atlas-muted); font-size: .78rem; }
+.atlas-route-dot {
+  width: 18px;
+  height: 18px;
+  border: 5px solid var(--route-ink);
+  border-radius: 50% 50% 50% 3px;
+  background: var(--atlas-paper);
+  transform: rotate(-45deg);
+}
+
+.brain-atlas .brain-lesson-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+  gap: 12px;
+}
+
+@media (min-width: 721px) {
+  .brain-atlas .atlas-reason .brain-lesson-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 721px) and (max-width: 1000px) {
+  .brain-atlas .atlas-count .brain-lesson-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.brain-atlas .brain-lesson-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  min-height: 150px;
+  padding: 15px 17px 12px;
+  border: 1px solid #b6bda7;
+  border-top: 3px solid var(--route-ink);
+  border-radius: 6px 6px 14px 14px;
+  background: #fffdf2;
+  box-shadow: 0 3px 0 #727e5a16;
+  color: var(--atlas-ink);
+}
+.brain-atlas .brain-lesson-card:hover { border-color: var(--route-ink); background: #fffef8; }
+.brain-atlas .brain-lesson-card:focus-visible { outline: 3px solid var(--route-ink); }
+.atlas-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; color: var(--route-ink); font-size: .78rem; font-weight: 750; }
+.atlas-hands-on { padding: 2px 7px; border-radius: 6px; background: var(--route-tint); }
+.brain-atlas .brain-lesson-card-copy { flex: 1; margin: 7px 0 12px; }
+.brain-atlas .brain-lesson-card-copy strong { font-size: 1.16rem; }
+.brain-atlas .brain-lesson-card-copy > span { color: var(--atlas-muted); }
+.brain-atlas .brain-lesson-card-foot { gap: 6px; flex-wrap: wrap; justify-content: start; padding-top: 8px; border-color: #bac4af; color: var(--atlas-muted); }
+.brain-atlas .brain-stars { margin-left: auto; color: #bac3af; }
+.brain-atlas .brain-stars .earned { color: #ad6c17; }
+.atlas-done { font-weight: 700; color: #326445; }
+
+@media (max-width: 720px) {
+  .brain-atlas .brain-hero { display: grid; grid-template-columns: minmax(0, 1fr); min-height: auto; }
+  .brain-atlas .brain-hero-art { position: relative; inset: auto; height: clamp(165px, 37vw, 235px); }
+  .brain-atlas .brain-hero-art::after { background: linear-gradient(0deg, #173a31, transparent 26%); }
+  .brain-atlas .brain-hero-copy { width: 100%; padding: 6px 22px 23px; background: none; }
+  .brain-atlas .brain-hero h1 { margin-top: 8px; font-size: clamp(1.9rem, 6vw, 2.8rem); }
+  .brain-atlas .brain-hero h1 br { display: none; }
+  .brain-atlas .brain-hero-copy > p { margin-top: 10px; font-size: .9rem; }
+  .brain-atlas .brain-hero-actions { margin-top: 13px; }
+  .brain-atlas .brain-map-heading { align-items: stretch; flex-direction: column; }
+  .atlas-progress { width: 100%; }
+  .atlas-map { border-radius: 18px; }
+  .brain-atlas .brain-lesson-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .brain-atlas .brain-lesson-card { min-height: 138px; padding: 10px; }
+}
+
+@media (max-width: 410px) {
+  .brain-atlas .brain-lesson-grid { grid-template-columns: minmax(0, 1fr); }
+  .brain-atlas .brain-lesson-card { min-height: auto; padding: 10px 14px; }
+  .brain-atlas .brain-lesson-card-copy { margin: 3px 0 8px; gap: 2px; }
+}

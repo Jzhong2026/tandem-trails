@@ -117,7 +117,7 @@ export const BRAIN_LESSONS: BrainLesson[] = [
     methodSteps: ['画出两队或一条排队线', '把重复的人用同一个标记圈出来', '先相加，再减去重复部分'],
     example: {
       prompt: '小明从前面数第 4，从后面数第 6，这一队有多少人？',
-      visual: '前 → ① ② ③ [小明] ⑤ ⑥ ← 后',
+      visual: '队首 → ○ ○ ○ [小明] ○ ○ ○ ○ ○ ← 队尾',
       answer: '9 人',
       explanation: '4＋6＝10，小明被前后各数了一次，要减去 1，所以是 9 人。',
     },
@@ -155,7 +155,7 @@ export const BRAIN_LESSONS: BrainLesson[] = [
       prompt: '盒子里有一些糖，吃掉 6 颗，又放进 5 颗，现在有 13 颗。原来有几颗？',
       visual: '原来 ？ → 吃掉 6 → 放进 5 → 现在 13',
       answer: '14 颗',
-      explanation: '从 13 倒推：撤回顾放进 5 颗，13－5＝8；再撤回顾吃掉 6 颗，8＋6＝14。',
+      explanation: '往回想，放进 5 颗之前有 13－5＝8 颗。再把吃掉的 6 颗补回来，原来有 8＋6＝14 颗。',
     },
     questions: [
       {

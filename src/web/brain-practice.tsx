@@ -1,16 +1,20 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { BrainAnswer, BrainQuestion } from '../shared/brain-challenges.js';
 import { gradeBrainAnswer } from '../shared/brain-challenges.js';
+import './brain-practice-feedback.css';
 
 export interface BrainAnswerResult {
+  /** Whether the first submitted answer was correct. */
   correct: boolean;
+  solved: boolean;
   usedHint: boolean;
 }
 
-export function BrainPractice({ question, index, total, onResult, onNext }: {
+export function BrainPractice({ question, index, total, nextLabel, onResult, onNext }: {
   question: BrainQuestion;
   index: number;
   total: number;
+  nextLabel?: string;
   onResult: (result: BrainAnswerResult) => void;
   onNext: () => void;
 }) {
@@ -18,7 +22,20 @@ export function BrainPractice({ question, index, total, onResult, onNext }: {
   const [number, setNumber] = useState('');
   const [order, setOrder] = useState<number[]>([]);
   const [hintLevel, setHintLevel] = useState(0);
-  const [correct, setCorrect] = useState<boolean | null>(null);
+  const [phase, setPhase] = useState<'answering' | 'retry' | 'solved' | 'revealed'>('answering');
+  const [hasMissed, setHasMissed] = useState(false);
+  const questionHeading = useRef<HTMLHeadingElement>(null);
+  const feedbackHeading = useRef<HTMLHeadingElement>(null);
+  const answerArea = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (index > 0) questionHeading.current?.focus();
+  }, [index]);
+
+  useEffect(() => {
+    if (phase !== 'answering') feedbackHeading.current?.focus();
+    else if (hasMissed) answerArea.current?.querySelector<HTMLElement>('input, button:not(:disabled)')?.focus();
+  }, [phase, hasMissed]);
 
   const answer: BrainAnswer = question.kind === 'choice'
     ? choice ?? -1
@@ -31,16 +48,29 @@ export function BrainPractice({ question, index, total, onResult, onNext }: {
       ? number.trim() !== ''
       : order.length === question.options.length;
 
-  const submit = () => {
-    if (!ready || correct !== null) return;
-    const result = gradeBrainAnswer(question, answer);
-    setCorrect(result);
-    onResult({ correct: result, usedHint: hintLevel > 0 });
+  const finish = (solved: boolean) => {
+    setPhase(solved ? 'solved' : 'revealed');
+    onResult({ correct: solved && !hasMissed, solved, usedHint: hintLevel > 0 });
   };
 
-  const addStep = (optionIndex: number) => {
-    if (correct !== null || order.includes(optionIndex)) return;
-    setOrder(current => [...current, optionIndex]);
+  const submit = () => {
+    if (!ready || phase !== 'answering') return;
+    if (gradeBrainAnswer(question, answer)) finish(true);
+    else {
+      setHasMissed(true);
+      setPhase('retry');
+    }
+  };
+
+  const firstWrongStep = question.kind === 'order'
+    ? order.findIndex((item, step) => item !== question.solution[step])
+    : -1;
+
+  const retry = () => {
+    setChoice(null);
+    setNumber('');
+    if (firstWrongStep >= 0) setOrder(order.slice(0, firstWrongStep));
+    setPhase('answering');
   };
 
   return <section className="brain-practice" aria-labelledby="brain-question-title">
@@ -50,10 +80,10 @@ export function BrainPractice({ question, index, total, onResult, onNext }: {
         {Array.from({ length: total }, (_, dot) => <i key={dot} className={dot <= index ? 'active' : ''} />)}
       </div>
     </div>
-    <h2 id="brain-question-title">{question.prompt}</h2>
+    <h2 id="brain-question-title" ref={questionHeading} tabIndex={-1}>{question.prompt}</h2>
     {question.visual && <div className="brain-visual">{question.visual}</div>}
 
-    {correct === null ? <>
+    {phase === 'answering' ? <div ref={answerArea}>
       {question.kind === 'choice' && <div className="brain-options">
         {question.options.map((option, optionIndex) => <button
           key={option}
@@ -89,7 +119,6 @@ export function BrainPractice({ question, index, total, onResult, onNext }: {
               key={optionIndex}
               type="button"
               className="brain-order-chip"
-              disabled={correct !== null}
               onClick={() => setOrder(current => current.filter(item => item !== optionIndex))}
             >
               <b>{position + 1}</b>{question.options[optionIndex]}
@@ -100,8 +129,8 @@ export function BrainPractice({ question, index, total, onResult, onNext }: {
             key={option}
             type="button"
             className="brain-option"
-            disabled={order.includes(optionIndex) || correct !== null}
-            onClick={() => addStep(optionIndex)}
+            disabled={order.includes(optionIndex)}
+            onClick={() => setOrder(current => [...current, optionIndex])}
           >
             {option}
           </button>)}
@@ -112,7 +141,8 @@ export function BrainPractice({ question, index, total, onResult, onNext }: {
       </div>}
 
       <div className="brain-question-actions">
-        <button type="button" className="brain-secondary" onClick={() => setHintLevel(level => Math.min(question.hints.length, level + 1))}>
+        <button type="button" className="brain-secondary" disabled={hintLevel >= question.hints.length}
+          onClick={() => setHintLevel(level => level + 1)}>
           {hintLevel === 0 ? '给我一点提示' : hintLevel < question.hints.length ? '再给一点提示' : '提示已全部打开'}
         </button>
         <button type="button" className="brain-primary" disabled={!ready} onClick={submit}>检查答案</button>
@@ -121,13 +151,27 @@ export function BrainPractice({ question, index, total, onResult, onNext }: {
         <strong>小提示 {hintLevel}</strong>
         {question.hints.slice(0, hintLevel).map((hint, hintIndex) => <p key={hint}>{hintIndex + 1}. {hint}</p>)}
       </div>}
-    </> : <div className={`brain-feedback ${correct ? 'correct' : 'wrong'}`} role="status">
-      <span className="brain-feedback-mark" aria-hidden="true">{correct ? '✓' : '↗'}</span>
+    </div> : phase === 'retry' ? <div className="brain-feedback brain-retry">
+      <span className="brain-feedback-mark" aria-hidden="true">↻</span>
       <div>
-        <h3>{correct ? '想对了，思路很清楚！' : '没关系，一起把这一步想明白'}</h3>
+        <h3 ref={feedbackHeading} tabIndex={-1}>再想一想</h3>
+        {question.kind === 'choice' && choice !== null && <p>你选了“{question.options[choice]}”。再读一遍题目，找找还有哪个选项符合条件。</p>}
+        {question.kind === 'number' && <p>你填了 {number}{question.suffix}。再算一遍，也可以打开小提示。</p>}
+        {question.kind === 'order' && <p>{firstWrongStep > 0
+          ? `前 ${firstWrongStep} 步排对了。保留它们，从第 ${firstWrongStep + 1} 步接着试。`
+          : '第一步还要调整。想一想，接下来的步骤都要从哪一步开始？'}</p>}
+        <div className="brain-retry-actions">
+          <button type="button" className="brain-primary" onClick={retry}>再试一次</button>
+          <button type="button" className="brain-secondary" onClick={() => finish(false)}>看解析</button>
+        </div>
+      </div>
+    </div> : <div className={`brain-feedback ${phase === 'solved' ? 'correct' : 'wrong'}`}>
+      <span className="brain-feedback-mark" aria-hidden="true">{phase === 'solved' ? '✓' : '↗'}</span>
+      <div>
+        <h3 ref={feedbackHeading} tabIndex={-1}>{phase === 'revealed' ? '一起看解题过程' : hasMissed ? '调整成功，这次想对了！' : '想对了，思路很清楚！'}</h3>
         <p>{question.explanation}</p>
         <button type="button" className="brain-primary" onClick={onNext}>
-          {index + 1 === total ? '完成本课' : '下一题'}
+          {nextLabel ?? (index + 1 === total ? '完成本课' : '下一题')}
         </button>
       </div>
     </div>}

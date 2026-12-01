@@ -78,7 +78,9 @@ test('hints, wrong-answer explanations and ordered steps work together', async (
   await expect(page.locator('.brain-hint')).toContainText('甲不拿苹果');
   await page.getByRole('button', { name: /香蕉/ }).click();
   await page.getByRole('button', { name: '检查答案' }).click();
-  await expect(page.locator('.brain-feedback')).toContainText('一起把这一步想明白');
+  await expect(page.locator('.brain-feedback')).toContainText('你选了“香蕉”');
+  await page.getByRole('button', { name: '看解析' }).click();
+  await expect(page.locator('.brain-feedback')).toContainText('丙只能拿苹果');
   await page.getByRole('button', { name: '下一题' }).click();
 
   for (const step of ['列出所有可能', '根据线索划掉不可能', '检查是否每个人都符合']) {
@@ -89,6 +91,28 @@ test('hints, wrong-answer explanations and ordered steps work together', async (
   await page.getByRole('button', { name: '完成本课' }).click();
   await expect(page.locator('.brain-stars.large .earned')).toHaveCount(2);
   expect(errors).toEqual([]);
+});
+
+test('retrying lets a child use a hint and solve a problem without earning a first-try star', async ({ page }) => {
+  await page.goto('/?brain=1');
+  await page.getByRole('button', { name: /间隔问题/ }).click();
+  await page.getByRole('button', { name: '开始挑战' }).click();
+  await page.getByRole('button', { name: /4 个/ }).click();
+  await page.getByRole('button', { name: '检查答案' }).click();
+  await expect(page.locator('.brain-feedback')).not.toContainText('6 个点之间有 5 段');
+  await page.getByRole('button', { name: '再试一次' }).click();
+  await expect(page.getByRole('button', { name: '检查答案' })).toBeDisabled();
+  await page.getByRole('button', { name: '给我一点提示' }).click();
+  await page.getByRole('button', { name: /5 个/ }).click();
+  await page.getByRole('button', { name: '检查答案' }).click();
+  await expect(page.locator('.brain-feedback')).toContainText('这次想对了');
+  await page.getByRole('button', { name: '下一题' }).click();
+  await page.getByRole('spinbutton', { name: '答案' }).fill('6');
+  await page.getByRole('button', { name: '检查答案' }).click();
+  await page.getByRole('button', { name: '完成本课' }).click();
+  await expect(page.locator('.brain-complete-stats')).toContainText('1 / 2首次答对');
+  await expect(page.locator('.brain-complete-stats')).toContainText('1题使用提示');
+  await expect(page.locator('.brain-stars.large .earned')).toHaveCount(2);
 });
 
 test('disabled localStorage does not prevent the tutorial from opening', async ({ page }) => {

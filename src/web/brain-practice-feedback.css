@@ -1,0 +1,20 @@
+.brain-feedback.brain-retry {
+  border-color: var(--brain-orange);
+  background: #ffbe7d0a;
+}
+
+.brain-retry .brain-feedback-mark {
+  background: var(--brain-orange);
+  color: #392817;
+}
+
+.brain-retry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.brain-feedback .brain-retry-actions button {
+  margin: 0;
+}

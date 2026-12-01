@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { brainBonusQuestion } from '../src/shared/brain-bonus.js';
 import {
   BRAIN_LESSONS,
   BRAIN_PROGRESS_KEY,
@@ -20,6 +21,22 @@ test('every thinking lesson has two solvable practice questions', () => {
       assert.ok(question.hints.length >= 2, `${lesson.id}:${question.id}`);
       assert.ok(question.explanation.length > 0, `${lesson.id}:${question.id}`);
       assert.equal(gradeBrainAnswer(question, question.solution), true, `${lesson.id}:${question.id}`);
+    }
+  }
+});
+
+test('every lesson offers six bonus variations with valid answers and different consecutive puzzles', () => {
+  for (const lesson of BRAIN_LESSONS) {
+    let previous = '';
+    for (let round = 0; round <= 6; round++) {
+      const question = brainBonusQuestion(lesson.id, round);
+      assert.ok(question, lesson.id);
+      const puzzle = [question.prompt, question.visual].join('\n');
+      assert.notEqual(puzzle, previous, lesson.id);
+      assert.equal(question.hints.length, 2);
+      if (question.kind === 'choice') assert.ok(question.options[question.solution]);
+      if (question.kind === 'number') assert.ok(Number.isInteger(question.solution) && question.solution > 0);
+      previous = puzzle;
     }
   }
 });

@@ -1,0 +1,119 @@
+.brain-lab {
+  margin-top: 28px;
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid var(--brain-line);
+  border-radius: 18px;
+  background: var(--brain-panel-2);
+}
+.brain-lab h2 { margin: 6px 0; font-size: clamp(1.3rem, 2.6vw, 1.75rem); }
+.brain-lab header > p { color: var(--brain-soft); line-height: 1.7; }
+.brain-lab-board {
+  margin: 18px 0;
+  padding: clamp(12px, 3vw, 22px);
+  border-radius: 12px;
+  background-color: #f7efda;
+  background-image: radial-gradient(#7254382b 0.8px, transparent 0.8px);
+  background-size: 10px 10px;
+  color: #2d4334;
+}
+.brain-lab-menu-heading,
+.brain-lab-scale-labels {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  font-size: .88rem;
+}
+.brain-lab-menu-heading strong { font-size: 1.07rem; }
+.brain-lab-menu-heading span { color: #425646; font-weight: 650; }
+.brain-lab-menu { width: 100%; margin-top: 12px; table-layout: fixed; border-collapse: collapse; text-align: center; }
+.brain-lab-menu th,
+.brain-lab-menu td { padding: 7px 2px; border: 1px solid #c3c9b7; }
+.brain-lab-menu th { background: #e3e5cc; color: #304c39; font-size: .87rem; }
+.brain-lab-menu td { background: #fffcf3; color: #798472; font-weight: 800; }
+.brain-lab-menu td[data-served="true"] { background: #bde0bc; color: #245437; }
+.brain-lab-controls { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 14px 32px; }
+.brain-lab-controls fieldset { margin: 0; padding: 0; min-width: 0; border: 0; }
+.brain-lab-controls legend { margin-bottom: 5px; padding: 0; color: var(--brain-soft); font-size: .82rem; font-weight: 700; }
+.brain-lab-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.brain-lab-tools button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 6px 13px;
+  border: 1px solid var(--brain-line);
+  border-radius: 9px;
+  background: var(--brain-deep);
+  color: var(--brain-cream);
+  cursor: pointer;
+}
+.brain-lab-tools button:enabled:hover { border-color: var(--brain-mint); }
+.brain-lab-tools button[aria-pressed="true"] { background: var(--brain-mint); color: #183e31; font-weight: 750; }
+.brain-lab-tools button:disabled { opacity: .45; cursor: default; }
+.brain-lab-feedback { margin-top: 15px; color: var(--brain-cream); line-height: 1.7; font-weight: 650; }
+.brain-lab-scale { position: relative; width: min(350px, 88%); height: 115px; margin: 0 auto; }
+.brain-lab-scale::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 18px);
+  bottom: 12px;
+  width: 36px;
+  height: 32px;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background: #3f6350;
+}
+.brain-lab-beam {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: 41px;
+  height: 6px;
+  border-radius: 5px;
+  background: #557663;
+  transition: transform .25s ease;
+}
+.brain-lab-beam::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  border: 2px solid #557663;
+  border-radius: 50%;
+  background: #ffe0a0;
+}
+.brain-lab-pan {
+  position: absolute;
+  bottom: 4px;
+  display: grid;
+  place-items: end center;
+  width: 39%;
+  height: 53px;
+  padding-bottom: 3px;
+  border-bottom: 5px solid #9f652f;
+  border-radius: 0 0 15px 15px;
+  transform-origin: center bottom;
+  transition: rotate .25s ease;
+}
+.brain-lab-pan.left { left: -4%; }
+.brain-lab-pan.right { right: -4%; }
+.brain-lab-toy { font-size: 2rem; line-height: 1.2; }
+.brain-lab-blocks { display: flex; flex-wrap: wrap-reverse; justify-content: center; width: min(100%, 72px); gap: 2px; }
+.brain-lab-blocks i { width: 14px; height: 14px; border-radius: 3px; border: 1px solid #76581d; background: #d99b47; box-shadow: inset 0 2px #f9c576; }
+.brain-lab-scale-labels { justify-content: space-around; font-weight: 700; }
+.brain-lab-vote-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0 0;
+  font-size: .9rem;
+}
+.brain-lab-votes { display: flex; flex-wrap: wrap; gap: 2px; }
+.brain-lab-votes span { color: #7f816e; font-size: clamp(.9rem, 3vw, 1.45rem); line-height: 1.2; }
+.brain-lab-votes span[data-filled="true"] { color: #98601d; }

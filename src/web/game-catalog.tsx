@@ -110,7 +110,7 @@ const ENTRIES: CatalogEntry[] = [
     id: 'brain', name: '智力挑战', icon: '思', accent: '#b8e6cf',
     category: '数学思维', players: '单人自学',
     lede: '在生活里练二年级数学思维。从数间隔、找规律，到搭配早餐、比较轻重和看图数票，每课解决一个小问题。',
-    more: '每课先用生活情境讲清一个方法，再看图解示例，最后完成 2 道选择、填空或排序挑战。提示分两层，完成后获得星星；进度自动保存在本机。',
+    more: '可以亲手剪彩带、搭配早餐、摆天平和贴选票。每课都有两道随堂题，遇到难题可以用提示再试一次。完成后还能换一道题，把同一个方法用在新情境里。',
     chips: [`${BRAIN_LESSONS.length} 个思维主题`, `${BRAIN_QUESTION_COUNT} 道互动挑战`, '分层提示与解析', '进度自动保存'],
   },
   ...(Object.keys(TOURNAMENTS) as TournamentMode[]).map(id => ({
