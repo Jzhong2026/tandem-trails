@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   BRAIN_LESSONS,
-  createBrainProgress,
   loadBrainProgress,
   recordBrainLesson,
   saveBrainProgress,
@@ -41,9 +40,18 @@ export function BrainChallenges({ onExit }: { onExit: () => void }) {
       card?.focus({ preventScroll: true });
       card?.scrollIntoView({ block: 'nearest' });
       returnToLesson.current = null;
-    } else {
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      return;
     }
+    const hash = window.location.hash;
+    if (!activeLessonId && hash.startsWith('#brain-chapter-')) {
+      const heading = document.getElementById(hash.slice(1));
+      if (heading) {
+        heading.focus({ preventScroll: true });
+        heading.scrollIntoView();
+        return;
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }, [activeLessonId]);
 
   const toggleMute = () => {

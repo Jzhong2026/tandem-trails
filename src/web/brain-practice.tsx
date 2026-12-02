@@ -1,21 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import type { BrainAnswer, BrainQuestion } from '../shared/brain-challenges.js';
 import { gradeBrainAnswer } from '../shared/brain-challenges.js';
+import type { RaceAudio } from './race-audio.js';
 import './brain-practice-feedback.css';
 
 export interface BrainAnswerResult {
-  /** Whether the first submitted answer was correct. */
-  correct: boolean;
-  solved: boolean;
+  firstTryCorrect: boolean;
   usedHint: boolean;
 }
 
-export function BrainPractice({ question, index, total, nextLabel, onResult, onNext }: {
+export function BrainPractice({ question, index, total, audio, nextLabel, onResult, onNext }: {
   question: BrainQuestion;
   index: number;
   total: number;
+  audio: RaceAudio;
   nextLabel?: string;
-  onResult: (result: BrainAnswerResult) => void;
+  onResult?: (result: BrainAnswerResult) => void;
   onNext: () => void;
 }) {
   const [choice, setChoice] = useState<number | null>(null);
@@ -50,12 +50,14 @@ export function BrainPractice({ question, index, total, nextLabel, onResult, onN
 
   const finish = (solved: boolean) => {
     setPhase(solved ? 'solved' : 'revealed');
-    onResult({ correct: solved && !hasMissed, solved, usedHint: hintLevel > 0 });
+    onResult?.({ firstTryCorrect: solved && !hasMissed, usedHint: hintLevel > 0 });
   };
 
   const submit = () => {
     if (!ready || phase !== 'answering') return;
-    if (gradeBrainAnswer(question, answer)) finish(true);
+    const correct = gradeBrainAnswer(question, answer);
+    audio.play(correct ? 'correct' : 'wrong');
+    if (correct) finish(true);
     else {
       setHasMissed(true);
       setPhase('retry');

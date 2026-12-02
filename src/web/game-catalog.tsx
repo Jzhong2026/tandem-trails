@@ -1,5 +1,4 @@
 import { lazy, Suspense, useState } from 'react';
-import { BRAIN_LESSONS, BRAIN_QUESTION_COUNT } from '../shared/brain-challenges.js';
 import {
   EGG_LEVEL_TITLE, EGG_SUMMARY, EGG_TITLE, EGG2_LEVEL_TITLE, EGG2_SUMMARY,
   isEggLevel, isMineLevel, isSubLevel, MINE_LEVEL_TITLE, MINE_SUMMARY, MINE_TITLE, MINE2_LEVEL_TITLE, MINE2_SUMMARY,
@@ -24,6 +23,10 @@ import { StudyPicker } from './study-picker.js';
 import './race.css';
 import './rally.css';
 import './home.css';
+
+// Vite supplies the counts so the lesson content can load with the tutorial.
+declare const __BRAIN_LESSON_COUNT__: number;
+declare const __BRAIN_QUESTION_COUNT__: number;
 
 const RacePreview = lazy(() => import('./race-preview.js'));
 
@@ -111,7 +114,7 @@ const ENTRIES: CatalogEntry[] = [
     category: '数学思维', players: '单人自学',
     lede: '在生活里练二年级数学思维。从数间隔、找规律，到搭配早餐、比较轻重和看图数票，每课解决一个小问题。',
     more: '可以亲手剪彩带、搭配早餐、摆天平和贴选票。每课都有两道随堂题，遇到难题可以用提示再试一次。完成后还能换一道题，把同一个方法用在新情境里。',
-    chips: [`${BRAIN_LESSONS.length} 个思维主题`, `${BRAIN_QUESTION_COUNT} 道互动挑战`, '分层提示与解析', '进度自动保存'],
+    chips: [`${__BRAIN_LESSON_COUNT__} 个思维主题`, `${__BRAIN_QUESTION_COUNT__} 道互动挑战`, '分层提示与解析', '进度自动保存'],
   },
   ...(Object.keys(TOURNAMENTS) as TournamentMode[]).map(id => ({
     id,
@@ -216,7 +219,7 @@ export function GameCatalog({ game, course, change, initialCode, onQuest, onRace
           : id === 'brain'
             ? <figure className="brain-catalog-art">
               <img src="/art/brain-trail-hero.webp" alt="孩子沿着森林小路探索数学思维谜题" />
-              <figcaption><strong>{BRAIN_LESSONS.length}</strong><span>个思维主题<br />{BRAIN_QUESTION_COUNT} 道互动挑战</span></figcaption>
+              <figcaption><strong>{__BRAIN_LESSON_COUNT__}</strong><span>个思维主题<br />{__BRAIN_QUESTION_COUNT__} 道互动挑战</span></figcaption>
             </figure>
             : <div className="catalog-art-banner" style={{
             backgroundImage: `url(${TOURNAMENT_META[id].art})`,

@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react';
 import type { BrainProgress } from '../shared/brain-challenges.js';
 import { BRAIN_LESSONS, BRAIN_QUESTION_COUNT } from '../shared/brain-challenges.js';
 import './brain-map.css';
@@ -10,6 +11,12 @@ const CHAPTERS = [
 ];
 
 const EXPLORATION_IDS = new Set(['interval', 'pairings', 'balance', 'picture-graphs']);
+
+function jumpToChapter(event: MouseEvent<HTMLAnchorElement>) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  window.location.replace(event.currentTarget.href);
+}
 
 export function BrainHome({ progress, onSelect }: {
   progress: BrainProgress;
@@ -33,7 +40,7 @@ export function BrainHome({ progress, onSelect }: {
           <button type="button" className="brain-primary" onClick={() => onSelect(nextLesson.id)}>
             {completed === 0 ? '从第一课开始' : unfinished ? '继续学习' : '再练一课'} <span aria-hidden="true">→</span>
           </button>
-          <a className="atlas-lab-link" href="#brain-chapter-lab">去生活实验室 <span aria-hidden="true">↘</span></a>
+          <a className="atlas-lab-link" href="#brain-chapter-lab" onClick={jumpToChapter}>去生活实验室 <span aria-hidden="true">↘</span></a>
         </div>
         <div className="atlas-next-lesson">第 {BRAIN_LESSONS.indexOf(nextLesson) + 1} 课 · {nextLesson.title} · 约 {nextLesson.minutes} 分钟</div>
       </div>

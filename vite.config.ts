@@ -1,8 +1,13 @@
 import { defineConfig } from 'vite';
+import { BRAIN_LESSONS, BRAIN_QUESTION_COUNT } from './src/shared/brain-challenges.js';
 import { questionsFor } from './src/server/curriculum.js';
 import { GRADE_NAMES } from './src/shared/study.js';
 
 export default defineConfig({
+  define: {
+    __BRAIN_LESSON_COUNT__: BRAIN_LESSONS.length,
+    __BRAIN_QUESTION_COUNT__: BRAIN_QUESTION_COUNT,
+  },
   plugins: [{
     name: 'rally-curriculum',
     resolveId(id) {

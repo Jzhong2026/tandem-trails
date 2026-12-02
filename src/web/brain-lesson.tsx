@@ -99,10 +99,10 @@ export function BrainLessonView({ lesson, hasNext, onExit, onNextLesson, onCompl
         question={lesson.questions[questionIndex]}
         index={questionIndex}
         total={lesson.questions.length}
+        audio={audio}
         onResult={result => {
-          if (result.correct) setFirstTryCorrect(value => value + 1);
+          if (result.firstTryCorrect) setFirstTryCorrect(value => value + 1);
           if (result.usedHint) setHinted(current => new Set(current).add(questionIndex));
-          audio.play(result.solved ? 'correct' : 'wrong');
         }}
         onNext={next}
       />
@@ -137,8 +137,7 @@ export function BrainLessonView({ lesson, hasNext, onExit, onNextLesson, onCompl
         <h1 ref={headingRef} tabIndex={-1}>换个情境再试试</h1>
         <p>本课星级已结算，可以放心尝试。</p>
       </div>
-      <BrainPractice key={bonus.id} question={bonus} index={0} total={1}
-        onResult={result => audio.play(result.solved ? 'correct' : 'wrong')}
+      <BrainPractice key={bonus.id} question={bonus} index={0} total={1} audio={audio}
         nextLabel="回到本课成绩" onNext={() => setPhase('complete')} />
     </article>}
   </section>;
