@@ -58,6 +58,7 @@ export type Ack<T> = { ok: true; value: T } | { ok: false; error: RoomError };
 export type Respond<T> = (response: Ack<T>) => void;
 
 export interface ClientEvents {
+  'room:create-level': (level: GameLevel, respond: Respond<Admission>) => void;
   'room:create': (respond: Respond<Admission>) => void;
   'room:join': (code: string, respond: Respond<Admission>) => void;
   'room:resume': (session: Session, respond: Respond<Admission>) => void;

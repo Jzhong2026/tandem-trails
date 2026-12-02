@@ -259,10 +259,10 @@ test('legacy review is preserved when switching courses and returning to the def
 
 test('race lobby shares the chosen semester and subject with joining players', async ({ page, browser }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: '知识赛车', exact: true }).click();
   await page.getByRole('combobox', { name: '上海课程', exact: true }).selectOption('3');
   await page.getByRole('combobox', { name: '学期', exact: true }).selectOption('2');
   await page.getByLabel('比赛学科').selectOption('math');
-  await page.getByRole('button', { name: '知识赛车', exact: true }).click();
   await page.getByRole('button', { name: '单人 / 创建比赛' }).click();
   const guest = await browser.newPage();
   try {

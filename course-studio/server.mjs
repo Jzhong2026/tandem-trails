@@ -1,6 +1,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { root, readCatalog, narrationKey } from './catalog.mjs';
@@ -168,7 +169,7 @@ function sendFile(req, res, file) {
   stream.pipe(res);
 }
 const publicFiles = new Set(fs.readdirSync(path.join(root, 'public')));
-const server = http.createServer(async (req, res) => {
+export async function handleCourseRequest(req, res) {
   try {
     const pathname = new URL(req.url, 'http://localhost').pathname;
     const match = /^\/api\/lessons\/([a-z0-9-]+)(\/progress)?$/.exec(pathname);
@@ -198,7 +199,7 @@ const server = http.createServer(async (req, res) => {
       );
     if (match && !match[2] && summaries.has(match[1])) {
       const { answer, explanation, ...lesson } = JSON.parse(getLesson.get(match[1]).body);
-      return json(res, 200, { ...lesson, ...audioIndex[lesson.id], audio: '/audio/' + lesson.id + '.mp3' });
+      return json(res, 200, { ...lesson, ...audioIndex[lesson.id], audio: (req.baseUrl || '') + '/audio/' + lesson.id + '.mp3' });
     }
     const audio = /^\/audio\/([a-z0-9-]+)\.mp3$/.exec(pathname);
     if (audio && summaries.has(audio[1]))
@@ -217,8 +218,12 @@ const server = http.createServer(async (req, res) => {
     if (!res.headersSent) json(res, 500, { error: '读取课程失败' });
     else res.destroy();
   }
-});
-const host = process.env.COURSE_HOST || '127.0.0.1';
-server.listen(Number(process.env.COURSE_PORT || 4326), host, () =>
-  console.log(`沪上动画课堂 http://${host}:${server.address().port} · ${summary.length} 课 · ${dataPath}`),
-);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const server = http.createServer(handleCourseRequest);
+  const host = process.env.COURSE_HOST || '127.0.0.1';
+  server.listen(Number(process.env.COURSE_PORT || 4326), host, () =>
+    console.log(`沪上动画课堂 http://${host}:${server.address().port} · ${summary.length} 课 · ${dataPath}`),
+  );
+}

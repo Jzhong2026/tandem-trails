@@ -35,7 +35,7 @@ export default function App() {
   const progress = loadProgress();
 
   useEffect(() => {
-    fetch('/api/cases')
+    fetch(import.meta.env.BASE_URL + 'api/cases')
       .then((response) => response.json())
       .then((items: CaseMeta[]) => setCases(items))
       .catch(() => setLoadError(true))

@@ -10,7 +10,7 @@ import { createMine } from '../shared/mine.js';
 import { createSub } from '../shared/sub.js';
 import { RIVER_COURSES } from '../shared/river-levels.js';
 import { normalizeRoomCode, ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH, validRoomCode } from '../shared/protocol.js';
-import { isLearningMode, TOURNAMENTS } from '../shared/learning.js';
+import { isLearningMode, isTournamentMode, TOURNAMENTS } from '../shared/learning.js';
 import type { TournamentMode } from '../shared/learning.js';
 import type { StudyCourse } from '../shared/study.js';
 import type { useRoom } from './use-room.js';
@@ -19,19 +19,17 @@ import { MineCanvas } from './mine-canvas.js';
 import { RiverCanvas } from './river-canvas.js';
 import { SubCanvas } from './sub-canvas.js';
 import { QuestPreview } from './quest-preview.js';
+import type { CourseCollection } from './course-library.js';
 import { StudyPicker } from './study-picker.js';
 import './race.css';
 import './rally.css';
 import './home.css';
 
-// Vite supplies the counts so the lesson content can load with the tutorial.
-declare const __BRAIN_LESSON_COUNT__: number;
-declare const __BRAIN_QUESTION_COUNT__: number;
-
+const CourseLibrary = lazy(() => import('./course-library.js'));
 const RacePreview = lazy(() => import('./race-preview.js'));
 
 type Game = ReturnType<typeof useRoom>;
-type CatalogId = 'river' | 'quest' | 'race' | 'rally' | 'brain' | TournamentMode;
+type CatalogId = 'river' | 'quest' | 'race' | 'rally' | 'detective' | 'mine' | 'egg' | 'sub' | TournamentMode;
 
 export function courseInfo(level: GameLevel) {
   if (level === 'mine') return { title: MINE_TITLE, summary: MINE_SUMMARY, chapter: MINE_LEVEL_TITLE };
@@ -58,6 +56,7 @@ export function CourseCard({ level }: { level: GameLevel }) {
 
 interface CatalogEntry {
   id: CatalogId;
+  startLevel?: GameLevel;
   name: string;
   icon: string;
   accent: string;
@@ -82,7 +81,7 @@ const TOURNAMENT_META: Record<TournamentMode, { icon: string; accent: string; ar
 
 const ENTRIES: CatalogEntry[] = [
   {
-    id: 'river', name: '双桨救援队', icon: '桨', accent: '#b3dfcb',
+    id: 'river', startLevel: 'practice', name: '双桨救援队', icon: '桨', accent: '#b3dfcb',
     category: '亲子协作', players: '2 人联机',
     lede: '和家人各用一台设备，各掌一支桨：单桨调整方向，双桨一起前进。先练桨、再绕浮木，最后循着队友的线索穿过迷雾，把小鸭送回家。',
     more: '四大章节一条委托线：双桨救援队、萤火虫矿洞、摇摇晃晃送龙蛋、泡泡潜艇。每章都藏着信息差——你看到的旗形、水路、风向正是队友需要的答案，开口商量才能通关。房主选关，通关后在同一房间进入下一关。',
@@ -110,12 +109,21 @@ const ENTRIES: CatalogEntry[] = [
     chips: ['单人 · 无需联机', '6 条成长赛道', '5 款重卡', '进度自动保存'],
   },
   {
-    id: 'brain', name: '智力挑战', icon: '思', accent: '#b8e6cf',
-    category: '数学思维', players: '单人自学',
-    lede: '在生活里练二年级数学思维。从数间隔、找规律，到搭配早餐、比较轻重和看图数票，每课解决一个小问题。',
-    more: '可以亲手剪彩带、搭配早餐、摆天平和贴选票。每课都有两道随堂题，遇到难题可以用提示再试一次。完成后还能换一道题，把同一个方法用在新情境里。',
-    chips: [`${__BRAIN_LESSON_COUNT__} 个思维主题`, `${__BRAIN_QUESTION_COUNT__} 道互动挑战`, '分层提示与解析', '进度自动保存'],
+    id: 'detective', name: '知识侦探社', icon: '探', accent: '#ebba82',
+    category: '合作推理', players: '1–2 人',
+    lede: '调查校园广播、罗盘和展览时间线三个案件。翻开线索，交换证据，再说出你的推理。',
+    more: '单人可以切换调查员与分析员。双人联机时，每人掌握不同线索，需要一起完成证据板。',
+    chips: ['3 个案件', '阅读与推理', '共享证据板'],
   },
+  ...([
+    { id: 'mine', name: MINE_TITLE, icon: '矿', lede: MINE_SUMMARY, levels: [MINE_LEVEL_TITLE, MINE2_LEVEL_TITLE] },
+    { id: 'egg', name: EGG_TITLE, icon: '蛋', lede: EGG_SUMMARY, levels: [EGG_LEVEL_TITLE, EGG2_LEVEL_TITLE] },
+    { id: 'sub', name: SUB_TITLE, icon: '潜', lede: SUB_SUMMARY, levels: [SUB_LEVEL_TITLE] },
+  ] as const).map(item => ({
+    ...item, startLevel: item.id, accent: '#b3dfcb', category: '亲子协作', players: '2 人联机',
+    more: '两台设备各控制一位队员，创建房间后可邀请搭档一起出发。',
+    chips: [...item.levels],
+  })),
   ...(Object.keys(TOURNAMENTS) as TournamentMode[]).map(id => ({
     id,
     name: TOURNAMENTS[id].name,
@@ -134,6 +142,21 @@ const ENTRIES: CatalogEntry[] = [
   })),
 ];
 
+const COLLECTIONS = [
+  { id: 'brain', name: '智力挑战', icon: '思', category: '二年级 · 数学思维',
+    description: '从早餐搭配到天平称重，动手解决 13 个主题里的数学问题。', image: '/art/brain-trail-hero.webp' },
+  { id: 'studio', name: '沪上动画课堂', icon: '映', category: '二至六年级 · 动画与旁白',
+    description: '选择语文、数学或英语课时，跟着动画和旁白学习，再做随堂练习。', image: '/courses/shanghai.svg' },
+  { id: 'study', name: '上海课程书架', icon: '课', category: '二至九年级 · 微课与公开课',
+    description: '按年级、学期和学科查找图文微课，练习之后还可以观看对应的官方课程。', image: '/courses/shanghai.svg' },
+] as const;
+type LibraryId = CatalogId | CourseCollection;
+
+function initialItem(): LibraryId {
+  const item = window.history.state?.catalogItem ?? new URLSearchParams(location.search).get('item');
+  return [...ENTRIES, ...COLLECTIONS].find(entry => entry.id === item)?.id ?? 'river';
+}
+
 export function GameCatalog({ game, course, change, initialCode, onQuest, onRace, onRally, onBrain }: {
   game: Game;
   course: StudyCourse;
@@ -142,12 +165,66 @@ export function GameCatalog({ game, course, change, initialCode, onQuest, onRace
   onQuest: (mode: 'solo' | 'coop') => void;
   onRace: (action: 'create' | 'join' | TournamentMode) => void;
   onRally: () => void;
-  onBrain: () => void;
+  onBrain: (lessonId?: string) => void;
 }) {
-  const [selected, setSelected] = useState<CatalogId>('river');
+  const [selected, setSelected] = useState<LibraryId>(initialItem);
+  const [query, setQuery] = useState('');
+  const [groupFilter, setGroupFilter] = useState<'全部' | '游戏' | '课程'>('全部');
+  function select(item: LibraryId) {
+    const url = new URL(window.location.href);
+    if (item === 'river') url.searchParams.delete('item');
+    else url.searchParams.set('item', item);
+    window.history.replaceState({ ...window.history.state, catalogItem: item }, '', url);
+    setSelected(item);
+  }
   const [code, setCode] = useState(initialCode);
   const [racePlaying, setRacePlaying] = useState(false);
-  const entry = ENTRIES.find(item => item.id === selected)!;
+  if (selected === 'brain' || selected === 'studio' || selected === 'study') {
+    return <Suspense fallback={<p role="status">正在打开课程目录…</p>}>
+      <CourseLibrary key={selected} collection={selected} course={course} change={change}
+        onBack={() => { setGroupFilter('全部'); setQuery(''); select('river'); }} onBrain={onBrain} />
+    </Suspense>;
+  }
+  const matches = (item: { name: string; category: string }) =>
+    (item.name + item.category).toLowerCase().includes(query.trim().toLowerCase());
+  const games = groupFilter === '课程' ? [] : ENTRIES.filter(matches);
+  const collections = groupFilter === '游戏' ? [] : COLLECTIONS.filter(matches);
+  const entry = games.find(item => item.id === selected) ?? games[0];
+  const collection = collections[0];
+  const master = <nav className="catalog-master" aria-label="游戏与课程目录">
+    <h1>游戏与课程</h1>
+    <div className="library-switch" aria-label="目录分类">
+      {(['全部', '游戏', '课程'] as const).map(label => <button key={label} type="button"
+        aria-pressed={groupFilter === label} onClick={() => setGroupFilter(label)}>{label}</button>)}
+    </div>
+    <input type="search" className="library-search" aria-label="筛选游戏或课程系列" placeholder="筛选游戏或课程系列"
+      value={query} onChange={event => setQuery(event.target.value)} />
+    <div className="catalog-list">
+      {(['游戏', '课程'] as const).map(group => {
+        const items = group === '游戏' ? games : collections;
+        return items.length > 0 && <section key={group}>
+          <h2 className="library-group">{group} <small>{items.length}</small></h2>
+          {items.map(item => <button key={item.id} type="button" className="catalog-card" aria-label={item.name}
+            aria-pressed={(entry?.id ?? collection?.id) === item.id} onClick={() => select(item.id)}>
+            <span className="catalog-icon" aria-hidden="true">{item.icon}</span>
+            <span className="catalog-card-copy"><strong>{item.name}</strong><small>{item.category}{'players' in item && ' · ' + item.players}</small></span>
+          </button>)}
+        </section>;
+      })}
+    </div>
+    {!games.length && !collections.length && <p role="status">没有匹配的项目。</p>}
+  </nav>;
+  if (!entry) return <div className="catalog">{master}{collection
+    ? <section className="catalog-detail" aria-label={collection.name + ' 详情'}>
+      <div className="catalog-detail-copy">
+        <span className="catalog-kicker">{collection.category}</span>
+        <h2 className="library-title">{collection.name}</h2>
+        <p className="catalog-lede">{collection.description}</p>
+        <div className="catalog-actions"><button className="primary" onClick={() => select(collection.id)}>浏览课时</button></div>
+      </div>
+      <img className="catalog-illustration" src={collection.image} alt="" />
+    </section>
+    : <p className="catalog-empty">请换一个名称搜索。</p>}</div>;
   const id = entry.id;
   const online = game.connection === 'online';
   const invalidLetters = [...new Set([...code].filter(letter => !ROOM_CODE_ALPHABET.includes(letter)))];
@@ -156,9 +233,11 @@ export function GameCatalog({ game, course, change, initialCode, onQuest, onRace
       ? `房间码不含 ${invalidLetters.map(letter => letter === ' ' ? '空格' : letter).join('、')}，请核对后重新输入。`
       : '房间码需要 6 位，请补全后再加入。';
 
-  const actions = id === 'river'
+  const coopLevel = entry.startLevel;
+  const tournament = isTournamentMode(id) ? TOURNAMENT_META[id] : undefined;
+  const actions = coopLevel
     ? <div className="catalog-river-actions">
-      <button className="primary create-button" disabled={!online || game.busy} onClick={game.create}>创建房间</button>
+      <button className="primary create-button" disabled={!online || game.busy} onClick={() => void game.create(coopLevel)}>创建房间</button>
       <form className="join-form" onSubmit={event => {
         event.preventDefault();
         if (validRoomCode(code)) void game.join(code);
@@ -189,18 +268,15 @@ export function GameCatalog({ game, course, change, initialCode, onQuest, onRace
             <button className="primary" onClick={onRally}>直接开始</button>
             <span className="catalog-note">无需联机 · 进度自动保存</span>
           </>
-          : id === 'brain'
-            ? <>
-              <button className="primary" onClick={onBrain}>进入智力挑战</button>
-              <span className="catalog-note">二年级 · 无需联机 · 自动保存</span>
-            </>
-            : <>
+          : id === 'detective'
+            ? <a className="primary library-launch" href="/detective/">进入侦探社</a>
+            : isTournamentMode(id) ? <>
             <button className="primary" onClick={() => onRace(id)}>创建房间</button>
             <button className="secondary" onClick={() => onRace('join')}>加入房间</button>
-          </>;
+          </> : null;
 
-  const art = id === 'river'
-    ? <CourseCard level="bend" />
+  const art = coopLevel
+    ? <CourseCard level={coopLevel} />
     : id === 'quest'
       ? <div className="quest"><QuestPreview coop={false} /></div>
       : id === 'race'
@@ -216,48 +292,24 @@ export function GameCatalog({ game, course, change, initialCode, onQuest, onRace
           ? <figure className="rally-entry catalog-rally">
             <div className="rally-entry-art" aria-hidden="true"><span>单人</span><strong>6</strong><small>成长赛道</small></div>
           </figure>
-          : id === 'brain'
-            ? <figure className="brain-catalog-art">
-              <img src="/art/brain-trail-hero.webp" alt="孩子沿着森林小路探索数学思维谜题" />
-              <figcaption><strong>{__BRAIN_LESSON_COUNT__}</strong><span>个思维主题<br />{__BRAIN_QUESTION_COUNT__} 道互动挑战</span></figcaption>
-            </figure>
-            : <div className="catalog-art-banner" style={{
-            backgroundImage: `url(${TOURNAMENT_META[id].art})`,
-            backgroundSize: TOURNAMENT_META[id].size,
-            backgroundPosition: TOURNAMENT_META[id].position,
+          : id === 'detective'
+            ? <img className="catalog-illustration" src="/detective/images/detective-hero.png" alt="两位小侦探在调查室核对线索" />
+            : tournament && <div className="catalog-art-banner" style={{
+            backgroundImage: `url(${tournament.art})`,
+            backgroundSize: tournament.size,
+            backgroundPosition: tournament.position,
           }}>
-            <span className="catalog-art-glyph" aria-hidden="true" style={{ color: TOURNAMENT_META[id].accent }}>
-              {TOURNAMENT_META[id].icon}
+            <span className="catalog-art-glyph" aria-hidden="true" style={{ color: tournament.accent }}>
+              {tournament.icon}
             </span>
           </div>;
 
-  return <>
-    <div className="catalog">
-      <nav className="catalog-master" aria-label="游戏列表">
-        <div className="catalog-master-head">
-          <span className="catalog-master-kicker">游戏库</span>
-          <h2 className="catalog-total"><strong>{ENTRIES.length}</strong> 款游戏</h2>
-        </div>
-        <div className="catalog-list">
-          {ENTRIES.map(item => (
-            <button key={item.id} type="button" className="catalog-card" aria-label={item.name}
-              aria-pressed={item.id === selected} onClick={() => setSelected(item.id)}>
-              <span className="catalog-icon" aria-hidden="true"
-                style={{ color: item.accent, background: `${item.accent}1f`, borderColor: `${item.accent}59` }}>
-                {item.icon}
-              </span>
-              <span className="catalog-card-copy">
-                <strong>{item.name}</strong>
-                <small>{item.category} · {item.players}</small>
-              </span>
-            </button>
-          ))}
-        </div>
-      </nav>
+  return <div className="catalog">
+      {master}
       <section className="catalog-detail" aria-label={`${entry.name} 详情`}>
         <div className="catalog-detail-copy">
           <span className="catalog-kicker">{entry.category} · {entry.players}</span>
-          <h1>{entry.name}</h1>
+          <h2 className="library-title">{entry.name}</h2>
           <p className="catalog-lede">{entry.lede}</p>
           <div className="catalog-chips">
             {entry.chips.map(chip => <span key={chip} className="catalog-chip">{chip}</span>)}
@@ -266,10 +318,9 @@ export function GameCatalog({ game, course, change, initialCode, onQuest, onRace
           <p className="catalog-more">{entry.more}</p>
         </div>
         <div className="catalog-detail-art">{art}</div>
+        {(id === 'race' || id === 'rally' || tournament) && <div className="race home-study">
+          <StudyPicker course={course} disabled={false} change={change} />
+        </div>}
       </section>
-    </div>
-    <div className="race race-panel home-study">
-      <StudyPicker course={course} disabled={false} change={change} />
-    </div>
-  </>;
+    </div>;
 }

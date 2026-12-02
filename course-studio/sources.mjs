@@ -33,6 +33,6 @@ export function sourcePage(markdown) {
   }
   if (inTable) article.push('</table></div>');
   return `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>教材依据 · 沪上动画课堂</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css">
-    <main class="source-doc"><a class="crumb" href="/">‹ 返回课程书架</a><article class="panel">${article.join('\n')}</article></main></html>`;
+    <title>教材依据 · 沪上动画课堂</title><link rel="icon" href="../mark.svg"><link rel="stylesheet" href="../style.css">
+    <main class="source-doc"><a class="crumb" href="../">‹ 返回课程书架</a><article class="panel">${article.join('\n')}</article></main></html>`;
 }

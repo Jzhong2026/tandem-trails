@@ -25,7 +25,10 @@ function safeBrainStorage(): BrainStorage {
 export function BrainChallenges({ onExit }: { onExit: () => void }) {
   const [storage] = useState(safeBrainStorage);
   const [progress, setProgress] = useState<BrainProgress>(() => loadBrainProgress(storage));
-  const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
+  const [activeLessonId, setActiveLessonId] = useState<string | null>(() => {
+    const requested = new URLSearchParams(window.location.search).get('brain');
+    return BRAIN_LESSONS.find(lesson => lesson.id === requested)?.id ?? null;
+  });
   const returnToLesson = useRef<string | null>(null);
   const [muted, setMuted] = useState(false);
   const [storageWarning, setStorageWarning] = useState(false);

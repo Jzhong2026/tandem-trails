@@ -5,7 +5,7 @@ import { GRADE_NAMES } from './src/shared/study.js';
 
 export default defineConfig({
   define: {
-    __BRAIN_LESSON_COUNT__: BRAIN_LESSONS.length,
+    __BRAIN_DIRECTORY__: BRAIN_LESSONS.map(({ id, title, skill, summary, minutes }) => ({ id, title, skill, summary, minutes })),
     __BRAIN_QUESTION_COUNT__: BRAIN_QUESTION_COUNT,
   },
   plugins: [{
@@ -37,6 +37,8 @@ export default defineConfig({
     host: '0.0.0.0',
     strictPort: true,
     proxy: {
+      '/courses': 'http://127.0.0.1:3000',
+      '/detective': 'http://127.0.0.1:3000',
       '/api/study': 'http://127.0.0.1:3000',
       '/socket.io': { target: 'http://127.0.0.1:3000', ws: true },
     },

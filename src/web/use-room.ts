@@ -158,7 +158,7 @@ export function useRoom() {
       setConnection('connecting');
       socket.disconnect().connect();
     },
-    create: () => command<Admission>(() => socket.timeout(timeoutMs).emitWithAck('room:create'), admit),
+    create: (level: GameLevel) => command<Admission>(() => socket.timeout(timeoutMs).emitWithAck('room:create-level', level), admit),
     join: (code: string) => command<Admission>(() => socket.timeout(timeoutMs).emitWithAck('room:join', code), admit),
     selectLevel: (level: GameLevel) => command<RoomView>(() => socket.timeout(timeoutMs).emitWithAck('room:select-level', level), setRoom),
     ready: (ready: boolean, lobbyRevision: number) => command<RoomView>(() =>

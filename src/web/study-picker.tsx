@@ -5,7 +5,6 @@ import type { RaceSubject } from '../shared/race-questions.js';
 
 function LessonReader({ cards }: { cards: StudyCard[] }) {
   const [index, setIndex] = useState(0);
-  const [choice, setChoice] = useState<number | null>(null);
   const card = cards[index];
   if (!card) return null;
   return (
@@ -17,7 +16,6 @@ function LessonReader({ cards }: { cards: StudyCard[] }) {
           value={index}
           onChange={(e) => {
             setIndex(Number(e.target.value));
-            setChoice(null);
           }}
         >
           {cards.map((c, i) => (
@@ -27,6 +25,14 @@ function LessonReader({ cards }: { cards: StudyCard[] }) {
           ))}
         </select>
       </label>
+      <StudyCardContent key={card.id} card={card} />
+    </details>
+  );
+}
+
+export function StudyCardContent({ card }: { card: StudyCard }) {
+  const [choice, setChoice] = useState<number | null>(null);
+  return <>
       <small>{card.unit}</small>
       {card.classUrl && (
         <a href={card.classUrl} target="_blank" rel="noreferrer">
@@ -62,8 +68,7 @@ function LessonReader({ cards }: { cards: StudyCard[] }) {
           {choice === card.answer ? '答对了！' : '再想想。'} {card.explanation}
         </p>
       )}
-    </details>
-  );
+  </>;
 }
 
 export function StudyPicker({

@@ -114,7 +114,7 @@ for (const mode of Object.keys(WORKSHOP_GAMES) as WorkshopMode[]) {
 test('choosing junior high in the main hall persists and opens the matching subject shelf and room', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/?item=optics');
   const grade = page.getByRole('combobox', { name: '上海课程', exact: true });
   const term = page.getByRole('combobox', { name: '学期', exact: true });
   await grade.selectOption('9');

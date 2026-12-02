@@ -70,7 +70,7 @@ export function useDetectiveRoom() {
   }, []);
 
   useEffect(() => {
-    const socket = io({ transports: ['websocket', 'polling'] });
+    const socket = io(import.meta.env.BASE_URL.replace(/\/$/, '') || '/', { transports: ['websocket', 'polling'] });
     socketRef.current = socket;
     socket.on('connect', () => setConnected(true));
     socket.on('disconnect', () => setConnected(false));

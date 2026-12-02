@@ -11,7 +11,8 @@
     "test": "tsx --test tests/*.test.ts",
     "test:e2e": "playwright test",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:mounted": "tsc -b && vite build --base=/detective/ --outDir ../dist/web/detective --emptyOutDir"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

@@ -8,11 +8,13 @@
   },
   "scripts": {
     "dev": "concurrently -k -n room,web \"tsx watch src/server/index.ts\" \"vite\"",
-    "build": "npm run typecheck && tsc -p tsconfig.server.json && vite build",
+    "build": "npm run typecheck && tsc -p tsconfig.server.json && vite build && npm run build:detective",
     "start": "node dist/server/server/index.js",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "build:detective": "npm run build:mounted --workspace=tandem-trails-knowledge-detective",
+    "predev": "npm run build:detective"
   },
   "dependencies": {
     "@types/three": "^0.187.0",
@@ -33,5 +35,11 @@
     "tsx": "^4.20.0",
     "typescript": "^5.9.0",
     "vite": "^8.0.0"
+  },
+  "workspaces": [
+    "knowledge-detective"
+  ],
+  "imports": {
+    "#site-library": "./scripts/site-library.mjs"
   }
 }

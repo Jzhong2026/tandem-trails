@@ -2,7 +2,7 @@ import { randomInt } from 'node:crypto';
 import { resolve } from 'node:path';
 import express from 'express';
 import { Server as SocketServer } from 'socket.io';
-import type { Socket } from 'socket.io';
+import type { Namespace, Socket } from 'socket.io';
 import { CASES } from './cases.js';
 import { DetectiveRoom } from './room.js';
 import type { CaseMeta, RoomAction, RoomMode, RoomView } from '../shared/types.js';
@@ -46,29 +46,36 @@ export function createGameServer() {
       }
     },
   });
+  app.get('/api/cases', (_request, response) => response.json(caseCatalog()));
+  app.get('/health', (_request, response) => response.json({ ok: true }));
+  app.use('/api', (_request, response) => response.status(404).json({ ok: false, error: 'not-found' }));
+  app.use(express.static(resolve('dist')));
+  app.use((_request, response) => response.sendFile(resolve('dist/index.html')));
+
+  registerDetectiveRooms(io.of('/'));
+  return { app, io };
+}
+
+export function caseCatalog(base = '') {
+  const catalog: CaseMeta[] = CASES.map(({ id, title, subtitle, subject, duration, cover, brief }) => ({
+    id,
+    title,
+    subtitle,
+    subject,
+    duration,
+    cover: base + cover,
+    brief,
+  }));
+  return catalog;
+}
+
+export function registerDetectiveRooms(io: Namespace) {
   const rooms = new Map<string, DetectiveRoom>();
   const bindings = new Map<string, Binding>();
   const seatBindings = new Map<string, Binding>();
   const connectionsByIp = new Map<string, number>();
   const actionWindows = new Map<string, { count: number; resetAt: number }>();
   const ipWindows = new Map<string, { count: number; resetAt: number }>();
-
-  app.get('/api/cases', (_request, response) => {
-    const catalog: CaseMeta[] = CASES.map(({ id, title, subtitle, subject, duration, cover, brief }) => ({
-      id,
-      title,
-      subtitle,
-      subject,
-      duration,
-      cover,
-      brief,
-    }));
-    response.json(catalog);
-  });
-  app.get('/health', (_request, response) => response.json({ ok: true }));
-  app.use('/api', (_request, response) => response.status(404).json({ ok: false, error: 'not-found' }));
-  app.use(express.static(resolve('dist')));
-  app.use((_request, response) => response.sendFile(resolve('dist/index.html')));
 
   const respond = <T>(callback: unknown, value: T) => {
     if (typeof callback === 'function') callback({ ok: true, value } satisfies Ack<T>);
@@ -99,7 +106,7 @@ export function createGameServer() {
     if (previous && previous.socketId !== socket.id) {
       bindings.delete(previous.socketId);
       seatBindings.delete(key);
-      io.sockets.sockets.get(previous.socketId)?.disconnect(true);
+      io.sockets.get(previous.socketId)?.disconnect(true);
     }
     const binding: Binding = { socketId: socket.id, room, seat, token };
     bindings.set(socket.id, binding);
@@ -272,5 +279,5 @@ export function createGameServer() {
   }, 30_000);
   cleanup.unref();
 
-  return { app, io };
+  return () => clearInterval(cleanup);
 }

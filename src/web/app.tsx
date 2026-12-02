@@ -60,17 +60,18 @@ export function App() {
     new URLSearchParams(window.location.search).has('race') ? 'join' : null);
   const [rally, setRally] = useState(() => new URLSearchParams(window.location.search).has('rally'));
   const [brain, setBrain] = useState(() => new URLSearchParams(window.location.search).has('brain'));
-  const openBrain = () => {
+  const openBrain = (lessonId?: string) => {
     const url = new URL(window.location.href);
-    url.searchParams.set('brain', '1');
-    window.history.pushState({}, '', url);
+    url.searchParams.delete('item');
+    url.searchParams.set('brain', lessonId ?? '1');
+    window.history.pushState(window.history.state, '', url);
     setBrain(true);
   };
   const closeBrain = () => {
     const url = new URL(window.location.href);
     url.searchParams.delete('brain');
     if (url.hash.startsWith('#brain-chapter-')) url.hash = '';
-    window.history.replaceState({}, '', url);
+    window.history.replaceState(window.history.state, '', url);
     setBrain(false);
   };
   useEffect(() => {
@@ -81,13 +82,13 @@ export function App() {
   const openRally = () => {
     const url = new URL(window.location.href);
     url.searchParams.set('rally', '2');
-    window.history.replaceState({}, '', url);
+    window.history.replaceState(window.history.state, '', url);
     setRally(true);
   };
   const closeRally = () => {
     const url = new URL(window.location.href);
     url.searchParams.delete('rally');
-    window.history.replaceState({}, '', url);
+    window.history.replaceState(window.history.state, '', url);
     setRally(false);
   };
   const initialCode = normalizeRoomCode(

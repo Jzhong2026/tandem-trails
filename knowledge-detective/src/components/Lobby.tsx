@@ -19,7 +19,7 @@ export function Lobby({ view, seat, caseMeta, connected, busy, onReady, onStart,
   const isHost = seat === view.hostSeat;
   const current = view.players[seat];
   const allReady = view.players.filter((player) => player !== null).length === 2 && view.players.every((player) => player?.ready);
-  const invite = inviteLink(view.code, window.location.origin, import.meta.env.VITE_DETECTIVE_PUBLIC_ORIGIN);
+  const invite = inviteLink(view.code, window.location.origin, import.meta.env.VITE_DETECTIVE_PUBLIC_ORIGIN, import.meta.env.BASE_URL);
   const copyText = invite ?? view.code;
 
   return (

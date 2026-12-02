@@ -7,6 +7,7 @@ test('LAN invitations use the configured frontend address or the current reachab
   const link = lan + '/?room=ABC234';
   assert.equal(inviteLink('ABC234', 'http://localhost:5173', lan), link);
   assert.equal(inviteLink('ABC234', lan), link);
+  assert.equal(inviteLink('ABC234', lan, undefined, '/detective/'), lan + '/detective/?room=ABC234');
   assert.equal(inviteLink('ABC234', lan, 'invalid'), link);
   for (const host of ['localhost', '127.0.0.1', '127.0.1.1', '[::1]', '0.0.0.0']) {
     assert.equal(inviteLink('ABC234', 'http://' + host + ':5173'), null);

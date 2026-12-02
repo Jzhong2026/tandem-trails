@@ -164,7 +164,7 @@ test('browser back from practice returns to the catalog after using the chapter 
   await page.getByRole('button', { name: /早餐搭配/ }).click();
   await page.getByRole('button', { name: '开始挑战' }).click();
   await page.goBack();
-  await expect(page.getByRole('button', { name: '智力挑战', exact: true })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: '智力挑战课时目录' })).toBeVisible();
   await expect(page.locator('.brain-app')).toHaveCount(0);
 });
 

@@ -46,7 +46,7 @@ export function Home({ cases, solvedIds, initialRoom = '', error = '', connected
   return (
     <main className="min-h-screen">
       <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-6 sm:px-8">
-        <a href="/" className="flex items-center gap-3" aria-label="知识侦探社首页">
+        <a href={import.meta.env.BASE_URL} className="flex items-center gap-3" aria-label="知识侦探社首页">
           <span className="grid h-11 w-11 place-items-center rounded-full bg-brand text-brand-foreground shadow-paper">
             <Search size={22} strokeWidth={1.8} />
           </span>
@@ -55,6 +55,7 @@ export function Home({ cases, solvedIds, initialRoom = '', error = '', connected
             <span className="block text-xs text-muted">查线索 · 讲证据 · 一起破案</span>
           </span>
         </a>
+        {import.meta.env.BASE_URL !== '/' && <a className="text-sm font-semibold text-brand" href="/?item=detective">返回游戏与课程</a>}
         <span className="flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-2 text-xs text-muted">
           <i className={`h-2 w-2 rounded-full ${connected ? 'bg-brand' : 'bg-clue'}`} />
           {connected ? '调查服务已连接' : '正在连接调查服务'}
@@ -105,7 +106,7 @@ export function Home({ cases, solvedIds, initialRoom = '', error = '', connected
         </div>
 
         <figure className="case-cover animate-fade-up overflow-hidden rounded-[2rem] border border-line bg-brand shadow-lift">
-          <img src="/images/detective-hero.png" alt="两位小侦探在校园调查室里对照地图和线索" className="h-full max-h-[560px] w-full object-cover" />
+          <img src={import.meta.env.BASE_URL + 'images/detective-hero.png'} alt="两位小侦探在校园调查室里对照地图和线索" className="h-full max-h-[560px] w-full object-cover" />
           <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 text-paper sm:p-8">
             <div>
               <span className="text-xs tracking-[0.2em] text-amber-soft">TODAY'S CASE</span>

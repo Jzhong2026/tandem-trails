@@ -95,7 +95,7 @@ export function openPlayer(app, l, book, previous) {
     lastCaption = '';
   let resume = previous?.seconds > 0 && previous.seconds < duration - 1 ? previous.seconds : 0;
   function post(data) {
-    return api('/api/lessons/' + l.id + '/progress', {
+    return api('./api/lessons/' + l.id + '/progress', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
@@ -235,7 +235,7 @@ export function openPlayer(app, l, book, previous) {
   const leaving = () => {
     if (started)
       navigator.sendBeacon(
-        '/api/lessons/' + l.id + '/progress',
+        './api/lessons/' + l.id + '/progress',
         new Blob([JSON.stringify({ seconds: audio.ended ? duration : audio.currentTime })], {
           type: 'application/json',
         }),

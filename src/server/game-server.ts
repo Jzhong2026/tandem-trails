@@ -11,7 +11,8 @@ import type { Socket } from 'socket.io';
 import {
   normalizeRoomCode, validRoomCode, ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH, RESERVATION_MS, SEATS,
 } from '../shared/protocol.js';
-import type { ClientEvents, ClosedReason, Respond, RoomError, RoomView, Seat, ServerEvents } from '../shared/protocol.js';
+import type { GameLevel } from '../shared/game-levels.js';
+import type { Admission, ClientEvents, ClosedReason, Respond, RoomError, RoomView, Seat, ServerEvents } from '../shared/protocol.js';
 import { GAME_TICK_MS, isGameLevel } from '../shared/game-levels.js';
 import { isMovementInput } from '../shared/movement.js';
 import { Room, ROOM_IDLE_MS } from './room.js';
@@ -215,8 +216,9 @@ export function createGameServer({
       broadcast(room, now);
     }
 
-    socket.on('room:create', respond => {
+    function createRoom(level: GameLevel, respond: Respond<Admission>) {
       if (typeof respond !== 'function') return;
+      if (!isGameLevel(level)) return respond({ ok: false, error: 'bad-request' });
       const now = performance.now();
       const membership = memberOf(socket, now);
       if (membership) return respond({ ok: true, value: membership.room.admission(membership.seat, now) });
@@ -227,11 +229,14 @@ export function createGameServer({
           () => ROOM_CODE_ALPHABET[randomInt(ROOM_CODE_ALPHABET.length)]).join('');
       } while (rooms.has(code));
       const room = new Room(code, now, idleMs);
+      room.selectLevel(level, now);
       rooms.set(code, room);
       room.admit('left', socket.id, now);
       bind(socket, room, 'left');
       respond({ ok: true, value: room.admission('left', now) });
-    });
+    }
+    socket.on('room:create', respond => createRoom('practice', respond));
+    socket.on('room:create-level', createRoom);
 
     socket.on('room:join', (input, respond) => {
       if (typeof respond !== 'function') return;
@@ -552,7 +557,7 @@ export function createGameServer({
   });
 
   return {
-    http,
+    app, io, http,
     async close() {
       clearInterval(clock);
       await io.close();

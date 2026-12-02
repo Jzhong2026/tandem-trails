@@ -2,6 +2,12 @@ import { api, esc, icon, subjectNames, gradeName, termName, time, safeOfficial }
 import { openPlayer } from './player.js';
 
 const app = document.querySelector('#app');
+if (location.pathname.startsWith('/courses/')) {
+  const home = document.createElement('a');
+  home.href = '/?item=studio';
+  home.textContent = '返回游戏与课程';
+  document.querySelector('.top nav').prepend(home);
+}
 let catalog = [],
   progress = [],
   release = () => {},
@@ -63,7 +69,7 @@ function shelf() {
   const editions = [...new Set(list.map((l) => l.edition))].filter(Boolean);
   if (!editions.includes(state.edition)) state.edition = editions[0] || '';
   app.innerHTML =
-    '<section class="hero"><div class="hero-copy"><small>上海 · 五四学制</small><h1>沪上动画课堂</h1><p>二至六年级的语文、数学与英语动画课</p></div><img src="/shanghai.svg" alt="黄浦江上的帆船与上海城市剪影"></section>' +
+    '<section class="hero"><div class="hero-copy"><small>上海 · 五四学制</small><h1>沪上动画课堂</h1><p>二至六年级的语文、数学与英语动画课</p></div><img src="./shanghai.svg" alt="黄浦江上的帆船与上海城市剪影"></section>' +
     '<section class="bookshelf"><div class="sectionhead"><h2>我的课程书架</h2><div class="gradebar" aria-label="年级">' +
     [2, 3, 4, 5, 6].map((n) => button(n, gradeName(n), grade, 'grade')).join('') +
     '</div></div><div class="subject-grid">' +
@@ -91,7 +97,7 @@ function shelf() {
     '<input type="search" id="search" aria-label="搜索本册课程" placeholder="搜索本册课题" value="' +
     esc(state.query) +
     '"></div><div id="results"></div>' +
-    '<div class="source-foot hint"><a target="_blank" rel="noopener" href="/sources/' +
+    '<div class="source-foot hint"><a target="_blank" rel="noopener" href="./sources/' +
     subject +
     '">查看本学科教材依据与覆盖说明</a></div></section>';
   app.querySelector('#search').oninput = (e) => {
@@ -125,7 +131,7 @@ async function results() {
   if (state.mode === 'official') {
     const key = [subject, grade, term].join('/');
     try {
-      if (!bookCache.has(key)) bookCache.set(key, await api('/api/official/' + key));
+      if (!bookCache.has(key)) bookCache.set(key, await api('./api/official/' + key));
       if (!target.isConnected || state.mode !== 'official' || q !== state.query.trim().toLowerCase()) return;
       const book = bookCache.get(key),
         lessons = book.lessons.filter((l) => l.name.toLowerCase().includes(q));
@@ -207,14 +213,14 @@ async function route() {
   document.querySelector('#history-nav').classList.toggle('active', isHistory);
   try {
     await closing;
-    const records = await api('/api/progress');
+    const records = await api('./api/progress');
     if (seq !== version) return;
     progress = records;
     if (id) {
       const l = byId(id);
       if (!l) throw Error('找不到这节课');
       Object.assign(state, { grade: l.grade, subject: l.subject, term: l.term, edition: l.edition });
-      const lesson = await api('/api/lessons/' + encodeURIComponent(id));
+      const lesson = await api('./api/lessons/' + encodeURIComponent(id));
       if (seq !== version) return;
       release = openPlayer(
         app,
@@ -235,7 +241,7 @@ async function route() {
   }
 }
 try {
-  catalog = await api('/api/catalog');
+  catalog = await api('./api/catalog');
   window.addEventListener('hashchange', route);
   await route();
 } catch {
